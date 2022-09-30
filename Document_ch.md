@@ -86,7 +86,7 @@ public interface HyggeCode<C, E> {
 ### 异常清单
 基于 web 应用开发场景，默认提供了下列异常
 
-| 名称    | ``serious()`` 默认值 | ``getPublicMessage()`` 默认值 | ``getCode()`` 默认值 | 备注                                        |
+| 名称    | ``serious()`` <br/>默认值 | ``getPublicMessage()`` <br/>默认值 | ``getCode()`` <br/>默认值 | 备注                                        |
 | --- | --- | ------ | ------ | ------------ |
 | External* | true              | "External Server Error"    |          GlobalHyggeCode.EXTERNAL_SYSTEM_EXCEPTION                  | 用于表示当前服务调用外部依赖发生异常                        |
 | Internal* | true              | "Internal Server Error"    |          GlobalHyggeCode.SERVER_END_EXCEPTION                  | 用于表示当前服务内部发生未知异常或影响服务正常运行的异常              |
