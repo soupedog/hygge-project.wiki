@@ -1,10 +1,17 @@
 # 简介
-作者在日常的工作的实践中发现，代码质量腐败变质通常是由于想偷懒引起的，为了满足短期需要，在当前项目里一切从简以 ”能跑起来就行“ 为目标，闭门造车重复制造了只能自己用又包含很多缺憾的 “轮子” 而引起的。
+本项目是一个开箱即用，为 java web 应用开发提供常用的工具与模板类，它使用起来和 ``spring-boot-starter-web`` 极其相似。
 
-本项目则是基于上述痛点而开发的一个开箱即用，自动装配了常见业务开发所需依赖与工具的库。
-``hygge-web-toolkit`` 是 ``hygge-project`` 中最核心的库，它整合了多个 ``hygge-project`` 下的多个子库。一旦你为自己的项目引入了 ``hygge-web-toolkit``，你就获取到了 ``hygge-project`` 的绝大多数特性。
+``hygge-project`` 包括下列子模块：
 
-***Tips：** ``hygge-web-toolkit`` 是在 ``spring-boot-starter-web`` 的基础上进行拓展而实现的，如果你熟悉为自己的应用引入 ``spring-boot-starter-web`` ，那么你同样会对引入 ``hygge-web-toolkit`` 感到亲切，他们的使用方法极其相似。*
+- hygge-commons：hygge 核心对象(包括异常、业务对象)
+- hygge-commons-spring-boot：初始化 ``HyggeSpringContext``，为其他模块提供帮助
+- hygge-logging：协助简化日志框架配置，并使日志对输出 json 格式记录有良好的支持
+- hygge-utils： 数据的转化、校验、遍历等工具
+- hygge-web-toolkit：提供 web 应用开发模板工具与网络请求工具
+
+``hygge-web-toolkit`` 是 ``hygge-project`` 中最核心的库，它聚合了 ``hygge-commons``、``hygge-commons-spring-boot``、``hygge-logging``、``hygge-utils`` 模块。一旦你为自己的项目引入了 ``hygge-web-toolkit``，你就获取到了 ``hygge-project`` 的绝大多数特性。
+
+***Tips：** ``hygge-web-toolkit`` 是在 ``spring-boot-starter-web`` 的基础上进行拓展而实现的。*
 
 # 快速开始
 
