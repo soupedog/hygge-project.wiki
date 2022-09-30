@@ -11,7 +11,7 @@
 
 ``hygge-web-toolkit`` 是 ``hygge-project`` 中最核心的库，它聚合了 ``hygge-commons``、``hygge-commons-spring-boot``、``hygge-logging``、``hygge-utils`` 模块。一旦你为自己的项目引入了 ``hygge-web-toolkit``，你就获取到了 ``hygge-project`` 的绝大多数特性。
 
-***Tips：** ``hygge-web-toolkit`` 是在 ``spring-boot-starter-web`` 的基础上进行拓展而实现的。*
+***Tips：** 引入 ``hygge-web-toolkit`` 后，会自动引入 ``spring-boot-starter-web``，无需额外配置*
 
 # 快速开始
 
