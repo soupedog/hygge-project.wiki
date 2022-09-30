@@ -62,7 +62,7 @@
 这些异常分为两大类，运行时异常和检查型异常。有相同名称前缀的异常都是类似的，仅仅是明确告知使用者哪些必须主动捕获并处理，而哪些不需要。
 
 举例：
-``InternalException``、``InternalRuntimeException`` 
+``InternalException``、``InternalRuntimeException`` ，下文会称他们为 ``Internal*`` 异常
 
 ### HyggeCode
 每一个 ``hygge-project`` 定义的异常都具备返回 ``HyggeCode`` 的能力
