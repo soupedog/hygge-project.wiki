@@ -25,7 +25,7 @@
 </dependency>
 ```
 
-``hygge-web-toolkit`` 依赖了 ``spring-boot`` 相关组件，但并未强制要求 ``spring-boot`` 版本，你可以通过 ``<parent/>`` 在 ``.pom`` 中来主动指定，就像下面一样
+``hygge-web-toolkit`` 依赖了 ``spring-boot`` 相关组件，但并未强制要求 ``spring-boot`` 版本，你可以通过如 ``<parent/>`` 的方式在 ``.pom`` 中来主动指定，就像下面一样
 
 ```xml
 <parent>
