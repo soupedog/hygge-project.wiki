@@ -51,7 +51,7 @@
 
 ## 示例项目
 
-最基础可执行项目样例工程可参见 [web-application-example](https://github.com/soupedog/hygge-project/tree/main/web-application-example)
+最基础可运行的样例工程可参见 [web-application-example](https://github.com/soupedog/hygge-project/tree/main/web-application-example)
 
 
 # 开发者参考书
