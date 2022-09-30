@@ -25,6 +25,18 @@
 </dependency>
 ```
 
+``hygge-web-toolkit`` 依赖了 ``spring-boot`` 相关组件，但并为强制指定 ``spring-boot`` 版本，你可以通过 ``<parent/>`` 在 ``.pom`` 中来主动指定，就像下面一样
+
+```xml
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>2.7.5</version>
+        <relativePath/> <!-- lookup parent from repository -->
+    </parent>
+``` 
+
+
 ## ``hygge-web-toolkit`` 的主要功能
 现阶段，只需引入 ``hygge-web-toolkit`` 即可享用到 ``hygge-project`` 的下列功能：
 
