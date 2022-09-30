@@ -14,6 +14,12 @@
 ***Tips：** 引入 ``hygge-web-toolkit`` 后，会自动引入 ``spring-boot-starter-web``，无需额外配置*
 
 # 快速开始
+请确保你已经为项目指定了名称，例如：
+在 ``application.properties`` 里，你已经添加了
+
+```properties
+spring.application.name=xxx
+```
 
 ## maven 依赖
 
