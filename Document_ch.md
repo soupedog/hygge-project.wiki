@@ -46,7 +46,7 @@
 ``InternalException``、``InternalRuntimeException`` 
 
 ### HyggeCode
-每一个 ``hygge-project`` 定义的异常都具备返回 ``HyggeCode`` 的能力，下列
+每一个 ``hygge-project`` 定义的异常都具备返回 ``HyggeCode`` 的能力
 
 ```java
 public interface HyggeCode<C, E> {
