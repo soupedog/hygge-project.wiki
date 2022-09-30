@@ -80,7 +80,7 @@ public interface HyggeCode<C, E> {
 - ``getPublicMessage()`` 用于隐藏异常原始信息，并指定已脱敏可对外暴露的公开信息。应用场景例子：如果数据库操作语句执行失败，有可能会返回具体执行的 ``sql`` 信息，我们可以通过这个强制用已脱敏的 "服务器正忙，请稍后再试。" 返回给客户端。
   - 如果该方法返回 ``null``：意味着该异常携带的信息是无需对外保密的，``Throwable.getMessage()`` 可能会直接暴露给调用方。
   - 如果该方法返回字符串：意味着该异常携带的信息是需对外保密的，应用日志里仍会忠实记录 ``Throwable.getMessage()`` 内容，但对客户端暴露的信息默认为 ``getPublicMessage()`` 返回的信息。
-- ``getCode()`` 用于指定当前异常对应的业务异常，``hygge.commons.exceptions.code.GlobalHyggeCode`` 是我们提供的默认实现。我们推荐任何业务异常都应该具有一个独立的 ``业务异常码``，例如 100 代表 token 无效——已过期、101 代表 token 无效——不存在……。当然，"业务异常码" 的数据类型并未做要求，它可以是 Integer、String 或是你自定义的类型。你可以参考 ``hygge.commons.exceptions.code.GlobalHyggeCode`` 来实现自己的 ``业务异常码``。
+- ``getCode()`` 用于指定当前异常对应的业务异常，``hygge.commons.exceptions.code.GlobalHyggeCode`` 是我们提供的默认实现。我们推荐任何业务异常都应该具有一个独立的 ``业务异常码``，例如 100 代表 token 无效——已过期、101 代表 token 无效——不存在……。当然，"业务异常码" 的数据类型并未做要求，它可以是 Integer、String 或是你自定义的类型。你可以参考 ``hygge.commons.exceptions.code.GlobalHyggeCode`` 来实现自己的 "业务异常码"。
 - ``getExtraInfo()`` 这个方法不常用，用于令异常可携带除字符串以外的额外信息，默认均为 ``null``。你可以把它当做 ``Context`` 容器使用，便于为异常捕获者提供一些额外信息，如果需要的话。
 
 ### 异常清单
