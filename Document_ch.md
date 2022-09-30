@@ -95,4 +95,7 @@ public interface HyggeCode<C, E> {
 | Parameter* | false             | null                       |          GlobalHyggeCode.UNEXPECTED_PARAMETER                  | 用于表示参数校验不符合预期的某种错误，通常这种错误也是服务正常运行时意料之内的异常 |
 
 
-当然你可以指定默认值之外的参数来创建异常，详情请自行查看异常的若干个构造函数。
+当然也你可以指定默认值之外的参数来创建异常，详情请自行查看异常的若干个构造函数。
+
+除此之外，你可以通过继承 ``HyggeException`` 、 ``HyggeRuntimeException`` 来新建自定义的语义化异常。
+
