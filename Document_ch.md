@@ -14,6 +14,10 @@
 
 ***Tips：** 引入 ``hygge-web-toolkit`` 后，会自动引入 ``spring-boot-starter-web``，无需额外配置*
 
+# 示例项目
+
+最基础可运行的样例工程可参见 [web-application-example](https://github.com/soupedog/hygge-project/tree/main/web-application-example)
+
 # 快速开始
 
 请确保您已经为项目指定了名称，例如：
@@ -62,10 +66,6 @@ spring.application.name=xxx
 - 业务开发中经常会需要的一些数据校验、取值、遍历等工具
 - 标准化的对外暴露端点模板工具
 - 自动记录对外暴露端点的请求出入参日志
-
-# 示例项目
-
-最基础可运行的样例工程可参见 [web-application-example](https://github.com/soupedog/hygge-project/tree/main/web-application-example)
 
 # 开发者参考书
 
@@ -247,11 +247,9 @@ public interface HyggeCode<C, E> {
 | hygge.logging.log4j.pattern.file.maxSize                  | 日志输出目标为 ``OutputModeEnum.FILE`` 时，才需要的参数。指定日志文件大小最大值，超出则自动新建文件滚动保存 | ``2MB``                       |
 | hygge.logging.log4j.pattern.file.cron                  | 日志输出目标为 ``OutputModeEnum.FILE`` 时，才需要的参数。指定日志文件按时间滚动的定时表达式         | ``0 0 0 * * ? ``   即每天的 00:00 |
 
-## 如何对外暴露端点
 
-和 ``Spring-MVC`` 的方式并无过多不同，``hygge-web-toolkit`` 仅在 ``Spring-MVC`` 的基础上通过，接口等方式，限制了端点返回值并提供了一些语法糖和常用功能注解。
-
-### 模板工具
+## 暴露端点模板接口
+``hygge-web-toolkit`` 仅在 ``Spring-MVC`` 的基础上通过接口等方式，限制了端点返回值并提供了一些语法糖和常用功能注解。所以对外暴露端点和 ``Spring-MVC`` 的方式并明显不同，
 
 在你的 ``Controller`` 层对象的基础上实现接口 ``HyggeController<ResponseEntity<?>>`` 即可
 
@@ -278,7 +276,7 @@ public interface HyggeCode<C, E> {
 - 指定端点 response 的语法糖，参见接口内的 ``success()``、``fail()`` 方法及其重载方法
 - 端点请求出入参日志自动记录。
 
-#### 端点请求出入参日志
+### 端点请求出入参日志
 
 端点请求出入参日志的特性：
 
@@ -294,17 +292,17 @@ public interface HyggeCode<C, E> {
 
 **Tips：** ``cost`` 为请求耗时(毫秒)
 
-##### 配置项
+#### 配置项
 
 | 配置项                                   | 备注                                                        | 默认值                           |
 |---------------------------------------|-----------------------------------------------------------|-------------------------------|
 | hygge.web-toolkit.controller.log.autoRegister                | 是否对 ``HyggeController>`` 的实现类开启端点自动日志功能 |              ``true``                   |
 
-##### 注解
+#### 注解
 
 参见 ``hygge.web.utils.log.annotation.ControllerLog`` ，javadoc 中有详细描述，下提供常见用法示例
 
-###### 为 ``/testAPI`` 端点禁用出入参日志，而其他端点启用
+##### 为 ``/testAPI`` 端点禁用出入参日志，而其他端点启用
 
 仅需单独为 ``/testAPI`` 端点追加 ``@ControllerLog(enable = false)``，其他端点无需操作
 
@@ -316,7 +314,7 @@ public ResponseEntity<?> testAPI(Object requestEntity) {
 }
 ```
 
-###### 为 ``/testAPI`` 忽略入参 ``requestEntity2``
+##### 为 ``/testAPI`` 忽略入参 ``requestEntity2``
 
 ```java
 @GetMapping("/testAPI")
@@ -326,6 +324,6 @@ public ResponseEntity<?> testAPI(Object requestEntity, Object requestEntity2) {
 }
 ```
 
-###### 仅记录 ``/testAPI`` 出入参中的部分字段
+##### 仅记录 ``/testAPI`` 出入参中的部分字段
 
 https://search.maven.org/search?q=g:io.github.soupedog%20AND%20a:hygge-web-toolkit
