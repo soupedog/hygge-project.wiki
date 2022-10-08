@@ -63,7 +63,7 @@ spring.application.name=xxx
 - 标准化的对外暴露端点模板工具
 - 自动记录对外暴露端点的请求出入参日志
 
-## 示例项目
+# 示例项目
 
 最基础可运行的样例工程可参见 [web-application-example](https://github.com/soupedog/hygge-project/tree/main/web-application-example)
 
