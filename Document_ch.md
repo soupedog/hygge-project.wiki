@@ -326,11 +326,6 @@ public ResponseEntity<?> testAPI(Object requestEntity, Object requestEntity2) {
 
 ##### 仅记录 ``/testAPI`` 出入参中的部分字段
 
-```text
-2022-10-01 21:11:56.714  INFO 2436 --- [nio-8080-exec-1] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"GET","path":"/testAPI","input":{"requestEntity":{"name":"mockName"},"requestEntity2":{}},"output":{"code":200,"main":{"info":{"x":1}}}},"cost":14}
-```
-原日志样例
-
 ```java
 @GetMapping("/testAPI")
 @ControllerLog(
@@ -342,8 +337,13 @@ public ResponseEntity<?> testAPI(Object requestEntity, Object requestEntity2) {
 }
 ```
 
+注解生效前日志样例
+```text
+2022-10-01 21:11:56.714  INFO 2436 --- [nio-8080-exec-1] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"GET","path":"/testAPI","input":{"requestEntity":{"name":"mockName"},"requestEntity2":{}},"output":{"code":200,"main":{"info":{"x":1}}}},"cost":14}
+```
+
+注解生效后日志样例
 ```text
 2022-10-01 21:11:56.714  INFO 2436 --- [nio-8080-exec-1] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"GET","path":"/testAPI","input":{"key1":"mockName"},"output":{"info":{"x":1}},"cost":14}
 ```
 
-添加注解后日志样例
