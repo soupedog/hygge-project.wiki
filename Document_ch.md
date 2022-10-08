@@ -14,6 +14,19 @@
 
 ***Tips：** 引入 ``hygge-web-toolkit`` 后，会自动引入 ``spring-boot-starter-web``，无需额外配置*
 
+## 主要功能
+
+现阶段，只需引入 ``hygge-web-toolkit`` 即可获得 ``hygge-project`` 的下列功能：
+
+- 全局统一的语义化异常
+- 自动进行日志框架配置，使应用对输出 ``json`` 格式日志有良好的支持，目前已支持的日志框架
+  - logback
+  - log4j
+- 基于 ``RestTemplate`` 二次封装的网络请求工具，每个调用的 API 都可单独配置超时时间等参数、自动记录请求日志、提供便捷实用的语法糖
+- 业务开发中经常会需要的一些数据校验、取值、遍历等工具
+- 标准化的对外暴露端点模板工具
+- 自动记录对外暴露端点的请求出入参日志
+
 # 示例项目
 
 最基础可运行的样例工程可参见 [web-application-example](https://github.com/soupedog/hygge-project/tree/main/web-application-example)
@@ -53,19 +66,6 @@ spring.application.name=xxx
   <relativePath/> <!-- lookup parent from repository -->
 </parent>
 ```
-
-## ``hygge-web-toolkit`` 的主要功能
-
-现阶段，只需引入 ``hygge-web-toolkit`` 即可获得 ``hygge-project`` 的下列功能：
-
-- 全局统一的语义化异常
-- 自动进行日志框架配置，使应用对输出 ``json`` 格式日志有良好的支持，目前已支持的日志框架
-  - logback
-  - log4j
-- 基于 ``RestTemplate`` 二次封装的网络请求工具，每个调用的 API 都可单独配置超时时间等参数、自动记录请求日志、提供便捷实用的语法糖
-- 业务开发中经常会需要的一些数据校验、取值、遍历等工具
-- 标准化的对外暴露端点模板工具
-- 自动记录对外暴露端点的请求出入参日志
 
 # 开发者参考书
 
@@ -326,4 +326,24 @@ public ResponseEntity<?> testAPI(Object requestEntity, Object requestEntity2) {
 
 ##### 仅记录 ``/testAPI`` 出入参中的部分字段
 
-https://search.maven.org/search?q=g:io.github.soupedog%20AND%20a:hygge-web-toolkit
+```text
+2022-10-01 21:11:56.714  INFO 2436 --- [nio-8080-exec-1] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"GET","path":"/testAPI","input":{"requestEntity":{"name":"mockName"},"requestEntity2":{}},"output":{"code":200,"main":{"info":{"x":1}}}},"cost":14}
+```
+原日志样例
+
+```java
+@GetMapping("/testAPI")
+@ControllerLog(
+    inputParamGetExpressions = {@HyggeExpressionInfo(rootObjectName = "requestEntity", name = "key1", value = "requestEntity== null ? null : requestEntity.name")},
+    outputParamExpressions = {@HyggeExpressionInfo(rootObjectName = "#root", name = "key2", value = "main == null ? null : main.info")}
+)
+public ResponseEntity<?> testAPI(Object requestEntity, Object requestEntity2) {
+    return success(new Car(……省略若干个构造属性……));
+}
+```
+
+```text
+2022-10-01 21:11:56.714  INFO 2436 --- [nio-8080-exec-1] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"GET","path":"/testAPI","input":{"key1":"mockName"},"output":{"info":{"x":1}},"cost":14}
+```
+
+添加注解后日志样例
