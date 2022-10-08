@@ -14,7 +14,7 @@
 
 ***Tips：** 引入 ``hygge-web-toolkit`` 后，会自动引入 ``spring-boot-starter-web``，无需额外配置*
 
-## 主要功能
+# 主要功能
 
 现阶段，只需引入 ``hygge-web-toolkit`` 即可获得 ``hygge-project`` 的下列功能：
 
