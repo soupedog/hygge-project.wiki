@@ -344,6 +344,6 @@ public ResponseEntity<?> testAPI(Object requestEntity, Object requestEntity2) {
 
 注解生效后日志样例
 ```text
-2022-10-01 21:11:56.714  INFO 2436 --- [nio-8080-exec-1] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"GET","path":"/testAPI","input":{"key1":"mockName"},"output":{"info":{"x":1}},"cost":14}
+2022-10-01 21:11:56.714  INFO 2436 --- [nio-8080-exec-1] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"GET","path":"/testAPI","input":{"key1":"mockName"},"output":{"key2":{"x":1}},"cost":14}
 ```
 
