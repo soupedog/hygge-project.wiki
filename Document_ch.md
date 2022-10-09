@@ -62,9 +62,29 @@ spring.application.name=xxx
 <parent>
   <groupId>org.springframework.boot</groupId>
   <artifactId>spring-boot-starter-parent</artifactId>
-  <version>2.7.4</version>
+  <version>${你的特殊 spring-boot 版本}</version>
   <relativePath/> <!-- lookup parent from repository -->
 </parent>
+```
+
+或者
+
+```xml
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <version>${你的特殊 spring-boot 版本}</version>
+        </dependency>
+        <!-- 省略其他你需要指定版本的 spring boot 组件-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <version>${你的特殊 spring-boot 版本}</version>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
 ```
 
 # 开发者参考书
@@ -247,9 +267,9 @@ public interface HyggeCode<C, E> {
 | hygge.logging.log4j.pattern.file.maxSize                  | 日志输出目标为 ``OutputModeEnum.FILE`` 时，才需要的参数。指定日志文件大小最大值，超出则自动新建文件滚动保存 | ``2MB``                       |
 | hygge.logging.log4j.pattern.file.cron                  | 日志输出目标为 ``OutputModeEnum.FILE`` 时，才需要的参数。指定日志文件按时间滚动的定时表达式         | ``0 0 0 * * ? ``   即每天的 00:00 |
 
-
 ## 暴露端点模板接口
-``hygge-web-toolkit`` 仅在 ``Spring-MVC`` 的基础上通过接口等方式，限制了端点返回值并提供了一些语法糖和常用功能注解。所以对外暴露端点和 ``Spring-MVC`` 的方式并明显不同，
+
+``hygge-web-toolkit`` 仅在 ``Spring-MVC`` 的基础上通过接口等方式，限制了端点返回值并提供了一些语法糖和常用功能注解。所以对外暴露端点和 ``Spring-MVC`` 的方式并无明显不同，
 
 在你的 ``Controller`` 层对象的基础上实现接口 ``HyggeController<ResponseEntity<?>>`` 即可
 
@@ -294,13 +314,13 @@ public interface HyggeCode<C, E> {
 
 #### 配置项
 
-| 配置项                                   | 备注                                                        | 默认值                           |
-|---------------------------------------|-----------------------------------------------------------|-------------------------------|
-| hygge.web-toolkit.controller.log.autoRegister                | 是否对 ``HyggeController>`` 的实现类开启端点自动日志功能 |              ``true``                   |
+| 配置项                                   | 备注                                                       | 默认值                           |
+|---------------------------------------|----------------------------------------------------------|-------------------------------|
+| hygge.web-toolkit.controller.log.autoRegister                | 是否对 ``HyggeController`` 的实现类开启端点自动日志功能 |              ``true``                   |
 
 #### 注解
 
-参见 ``hygge.web.utils.log.annotation.ControllerLog`` ，javadoc 中有详细描述，下提供常见用法示例
+参见 ``hygge.web.utils.log.annotation.ControllerLog`` ，``javadoc`` 中有详细描述，下提供常见用法示例
 
 ##### 为 ``/testAPI`` 端点禁用出入参日志，而其他端点启用
 
@@ -338,12 +358,252 @@ public ResponseEntity<?> testAPI(Object requestEntity, Object requestEntity2) {
 ```
 
 注解生效前日志样例
+
 ```text
 2022-10-01 21:11:56.714  INFO 2436 --- [nio-8080-exec-1] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"GET","path":"/testAPI","input":{"requestEntity":{"name":"mockName"},"requestEntity2":{}},"output":{"code":200,"main":{"info":{"x":1}}}},"cost":14}
 ```
 
 注解生效后日志样例
+
 ```text
 2022-10-01 21:11:56.714  INFO 2436 --- [nio-8080-exec-1] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"GET","path":"/testAPI","input":{"key1":"mockName"},"output":{"key2":{"x":1}},"cost":14}
 ```
 
+## 工具包
+
+### UtilsCreator
+
+未避免工具的重复创建与规范工具的使用，``hygge-project`` 提供了单例对象 ``hygge.utils.UtilsCreator`` 来提供实现了 ``hygge.utils.HyggeUtil`` 接口对象的构造能力。
+
+如果您想快速获得一个 ``hygge.utils.HyggeUtil`` 实例，类似下面的代码您将会经常使用：
+
+```java
+ParameterHelper parameterHelper = UtilsCreator.INSTANCE.getDefaultInstance(ParameterHelper.class);
+CollectionHelper collectionHelper = UtilsCreator.INSTANCE.getDefaultInstance(CollectionHelper.class);
+```
+
+如果您希望为自己的业务对象快速导入常见的 ``hygge.utils.HyggeUtil``，您可以令业务类直接继承 ``hygge.web.template.HyggeWebUtilContainer`` 。
+
+### 工具的自定义扩展
+
+``hygge.utils.HyggeUtil`` 已被有意设计为便于扩展的，通常主体功能会包含在 ``hygge.utils.base`` 包下，您只需继承该包下的基类，便可快速实现默认工具的大多数功能，并可根据自身要求按需重写特定方法扩展出自定义的工具。接下来我们以 ``TimeHelper`` 为例，演示一下如何扩展。
+
+假设我们部署的应用在东七区，那么我们应用展示的时间戳应以东七区为标准。又因为默认的 ``TimeHelper`` 指定了时区为东八区，所以默认的 ``TimeHelper`` 我们不应使用，而需要自定义一个新的 默认的 ``TimeHelper``
+
+```java
+import hygge.utils.base.BaseTimeHelper;
+
+import java.time.ZoneOffset;
+
+public class MyTimeHelper extends BaseTimeHelper {
+    @Override
+    public void initZoneOffset() {
+        // 默认 时区调整为东七区
+        defaultZoneOffset = ZoneOffset.of("+7");
+    }
+}
+```
+
+如果我们想创建 ``MyTimeHelper`` 的实例，我们可以使用下方代码
+
+```java
+MyTimeHelper myTimeHelper = UtilsCreator.INSTANCE.createHelper(MyTimeHelper.class);
+```
+
+### hygge-utils-core
+
+这里存放着不需要第三方依赖仅凭 JDK 本身即可实现的工具，他们将成为业务代码的好帮手。
+
+#### ParameterHelper
+
+用于解决参数的类型转化与简单校验，详情可参见 ``hygge.utils.definitions.ParameterHelper``，其中有较为详尽的 ``javadoc``。
+
+它支持 ``Object`` 转化为 ``String``、``Byte``、``Short``、``Integer``、``Long``、``Float``、``Double``、``BigDecimal``、``Boolean``
+
+常见用法：
+
+```java
+ParameterHelper parameterHelper = UtilsCreator.INSTANCE.getDefaultInstance(ParameterHelper.class);
+
+Object target = "123";
+
+String stringResult;
+Integer integerResult;
+BigDecimal bigDecimalResult;
+
+parameterHelper.objectNotNull("score", target);
+
+boolean isEmpty = parameterHelper.isEmpty(target);
+
+stringResult = parameterHelper.string(target);
+stringResult = parameterHelper.stringNotEmpty("一个允许为空或在 6~32 闭区间的待校验的参数名称", target, 6, 32);
+stringResult = parameterHelper.stringOfNullable(target, "如果 target 为空的默认值");
+
+integerResult = parameterHelper.integerFormatNotEmpty("一个不可为空且只允许 6~32 闭区间的待校验的参数名称", target, 6, 32);
+integerResult = parameterHelper.integerFormatNotEmpty(target, 6, 32, "目标为空或无法转化为整数类型或不在 6~32 闭区间内的自定义异常信息");
+
+integerResult = parameterHelper.integerFormat(target, 6, "目标允许为空，默认为 6 却不为空且无法转化为整数类型的自定义异常信息");
+
+bigDecimalResult = parameterHelper.bigDecimalFormat("score", parameterHelper.string(target), 2, RoundingMode.HALF_UP);
+```
+
+#### CollectionHelper
+
+用于解决容器的简洁创建与遍历，详情可参见 ``hygge.utils.definitions.CollectionHelper``，其中有较为详尽的 ``javadoc``。
+
+常见用法：
+
+```java
+CollectionHelper collectionHelper = UtilsCreator.INSTANCE.getDefaultInstance(CollectionHelper.class);
+
+ArrayList<Object> 不定参数方式快速构造的容器 = collectionHelper.createCollection(new Object(), new Object(), new Object());
+HashSet<Object> 不定参数方式快速构造不可重复容器 = collectionHelper.createUniqueCollection(new Object(), new Object(), new Object());
+
+collectionHelper.collectionNotEmpty("不定参数方式快速构造的容器", 不定参数方式快速构造的容器);
+
+// 从一种容器中提取元素信息并生成新的元素组成新的容器未演示，本质上是语法糖，有兴趣可参考其 ``javadoc``
+```
+
+#### TimeHelper
+
+用于处理 UTC 毫秒级时间戳与常见字符串形式时间戳相互转化，详情可参见 ``hygge.utils.definitions.TimeHelper``，其中有较为详尽的 ``javadoc``。
+
+常见用法：
+
+```java
+// DefaultTimeHelper 默认时区为 东八区，如果部署环境不在该时区，您应创建自定义类 继承 ``hygge.utils.base.BaseTimeHelper`` 并调整默认时区的初始化
+TimeHelper timeHelper = UtilsCreator.INSTANCE.getDefaultInstance(TimeHelper.class);
+
+// UTC 毫秒级时间戳转化为如 2021-08-22T22:22:05.000+0800 的形式(未主动指定结果对应的时区时，会将结果的时区识别为默认时区)
+String stringTs = timeHelper.format(System.currentTimeMillis(), DateTimeFormatMode.DateTimeFormatModeEnum.DEFAULT_ZONE);
+
+// UTC 毫秒级时间戳转化为如 2020-12-3 04:18:28 的形式，字符串对应的时间戳指定为东九区时间
+stringTs = timeHelper.format(System.currentTimeMillis(), DateTimeFormatMode.DateTimeFormatModeEnum.DEFAULT, ZoneOffset.of("+9"));
+
+// 将 "2020-12-3 04:00:00" 认定为默认时区时间，并将其转化为 UTC 毫秒级时间戳
+long ts = timeHelper.parse("2020-12-3 04:00:00", DateTimeFormatMode.DateTimeFormatModeEnum.DEFAULT);
+// 将 "2020-12-3 04:00:00" 认定为东七区时间，并将其转化为 UTC 毫秒级时间戳
+ts = timeHelper.parse("2020-12-3 04:00:00", DateTimeFormatMode.DateTimeFormatModeEnum.DEFAULT, ZoneOffset.of("+7"));
+```
+
+#### RandomHelper
+
+用于处理随机数字、字符生成，详情可参见 ``hygge.utils.definitions.RandomHelper``，其中有较为详尽的 ``javadoc``。
+
+常见用法：
+
+```java
+RandomHelper randomHelper = UtilsCreator.INSTANCE.getDefaultInstance(RandomHelper.class);
+// 生成一个 1~100 闭区间的随机数
+Integer randomInteger = randomHelper.getRandomInteger(1, 100);
+
+// 可重复地生成四位字符(允许出现 数字、大写字母 A~Z、小写字母 a~z)
+String randomString = randomHelper.getRandomString(4, StringCategoryEnum.NUMBER, StringCategoryEnum.A_Z, StringCategoryEnum.a_z);
+```
+
+***Tips：** 数字 ``0``，大小写字母 ``O``、``o`` 人的肉眼不易区分，默认的 ``RandomHelper`` 会将上述三种字符替换成 ``2``、``X``、``x``以防止混淆*
+
+#### RandomUniqueGenerator
+
+用于处理全局唯一 id 的生成，默认实现的原理是 ``雪花算法``
+
+``SnowFlakeGenerator`` 用 long 标识一个 id，并可以便捷地修改雪花 ID 生成模板，其模板可描述为 ：
+64 位除去最左边的正负符号位，右侧可自定义的 63 位 = (part1 + part2 + sequencePart + tsPart)
+0 - part1 - part2 - sequencePart - tsPart
+
+详细情况请自行阅读 ``hygge.utils.impl.SnowFlakeGenerator``
+
+常见用法：
+
+```java
+RandomUniqueGenerator randomUniqueGenerator = UtilsCreator.INSTANCE.getDefaultInstance(RandomUniqueGenerator.class);
+long key = randomUniqueGenerator.createKey();
+```
+
+事实上，上述方案只适合于单节点服务器，因为创建的实例初始化配置完全一致，进而会引发 id 重复，见 ``hygge.utils.impl.SnowFlakeGenerator#createDefaultConfig()``。多节点部署时，只能通过带参构造方法来创建实例，为不同实例调整 part1、part2 的实际值，就像下面这样：
+
+```java
+// part1 占 4 位 part2 占 4 位 同时刻计数器占 6 位 时间戳占余下的 49 位   part1、part2 实际值均为 1
+RandomUniqueGenerator randomUniqueGenerator = new SnowFlakeGenerator(1664596800000L,4,4,6,1,1);
+long key = randomUniqueGenerator.createKey();
+```
+
+### hygge-utils-json
+
+``json`` 处理依赖了第三方库，故独立为一个单独的模块。
+
+最初的设计上有意向支持多种 ``json`` 序列化库，但在实际编写过程中放弃了这个念头。目前只提供了基于 ``jackson`` 的实现，即 ``hygge-utils-json-jackson``。
+值得一提的是，因为它也是 ``spring-boot-starter-web`` 中默认的 ``json`` 处理工具，所以我们无需再引入额外的 ``json`` 处理工具。
+
+#### 序列化与反序列化
+
+```java
+// 序列化结果不会保留缩进换行等信息，尽可能缩小内容大小
+JsonHelper<?> jsonHelper = UtilsCreator.INSTANCE.getDefaultJsonHelperInstance(false);
+// 序列化的结果会自动处理换行缩进，方便人来看
+JsonHelper<?> jsonHelperIndent = UtilsCreator.INSTANCE.getDefaultJsonHelperInstance(true);
+
+String json = jsonHelper.formatAsString(new User());
+
+
+User user = jsonHelper.readAsObject(json, User.class);
+
+
+// 反序列化有复杂泛型的对象
+TypeReference<HashMap<String, User>> classInfo = new TypeReference<HashMap<String, User>>() {
+};
+HashMap<String, User> map = jsonHelper.readAsObjectWithClassInfo("{\"key\":{\"name\":\"张三\"}}", classInfo);
+```
+
+#### HyggeLogInfoObject
+
+基于 ``jackson`` 我们为日志输出提供了一个特殊功能，如果 java 对象实现了 ``HyggeLogInfoObject`` 接口，那么在部分 ``hygge-project`` 组件中，该对象实例会有特殊的方法来记录日志。目前支持该功能的组件：
+
+- 端点请求出入参日志
+- HttpHelper 请求出入参日志
+
+如果我们有下列一个 ``LoginInfo`` 类
+
+```java
+import hygge.commons.templates.core.HyggeLogInfoObject;
+import lombok.Getter;
+import lombok.Setter;
+
+@Setter
+@Getter
+public class LoginInfo implements HyggeLogInfoObject {
+  private String account;
+  private String password;
+  private long ts;
+
+  @Override
+  public String toJsonLogInfo() {
+    return "{\"account\":\"" + account + "\",\"ts\":" + ts + "}";
+  }
+}
+```
+
+那么，它在 ``JsonHelper`` 等 ``json`` 处理工具序列化时，不会有特殊行为，三个内部属性均可能被展示。
+但在对 ``HyggeLogInfoObject`` 有特殊支持的自动日志功能中(例如 “端点请求出入参日志”)，该对象在日志中的序列化结果内容将被 ``toJsonLogInfo()`` 的返回值替换。
+因此，这个功能可以很方便地实现在日志中隐藏一些敏感属性和屏蔽一些如文件对象之类不便序列化的属性
+
+### HttpHelper
+
+该组件包含在 ``hygge-web-toolkit`` 模块中，是基于 ``RestTemplate`` 二次封装的网络请求工具，提供了丰富的语法糖，让您轻松应对业务开发中遇到的对外发起网络请求场景。
+
+特性：
+
+- 可自动记录请求出入参日志
+- 足够小的配置项隔离粒度，您可以为每个单独的网络请求配置独立的配置项，去调整网络超时时间、出入参日志类型等
+
+#### 配置项
+
+| 配置项                                   | 备注                                                                                               | 默认值                                 |
+|---------------------------------------|--------------------------------------------------------------------------------------------------|-------------------------------------|
+| hygge.utils.httpHelper.default.autoRegister                | 是否自动将 ``HttpHelper`` 默认实例注册到 ``Spring`` ，以便您通过 ``@Autowired`` 等方式获取 ``HttpHelper`` 实例            | ``true``                            |
+| hygge.utils.httpHelper.default.ignoreSSL                | 若未明确指定网络请求相关配置项时，将使用默认配置。默认是否忽略 ``https`` 请求证书校验                                                 | ``false``                           |
+| hygge.utils.httpHelper.default.logType                | 若未明确指定网络请求相关配置项时，将使用默认配置。默认自动日志的类型，可选项见 ``hygge.web.utils.http.configuration.inner.HttpLogType`` | ``HttpLogType.NO_RESPONSE_HEADERS`` |
+| hygge.utils.httpHelper.default.connection.connectTimeOut                | 若未明确指定网络请求相关配置项时，将使用默认配置。默认的连接创建超时时间                                                             | ``10S``                             |
+| hygge.utils.httpHelper.default.connection.readTimeOut                | 若未明确指定网络请求相关配置项时，将使用默认配置。默认的请求读取超时时间                                                             | ``60S``                             |
+| hygge.utils.httpHelper.default.connection.maxTotal                | 若未明确指定网络请求相关配置项时，将使用默认配置。该 ``HttpHelper`` 实例最大并发请求数                                              | ``400``                             |
+| hygge.utils.httpHelper.default.connection.maxPerRoute                | 若未明确指定网络请求相关配置项时，将使用默认配置。该 ``HttpHelper`` 实例单个域下最大并发请求数                                        | ``200``                             |
