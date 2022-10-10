@@ -71,19 +71,19 @@ spring.application.name=xxx
 
 ```xml
 <dependencyManagement>
-    <dependencies>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
-            <version>${你的特殊 spring-boot 版本}</version>
-        </dependency>
-        <!-- 省略其他你需要指定版本的 spring boot 组件-->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <version>${你的特殊 spring-boot 版本}</version>
-        </dependency>
-    </dependencies>
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+      <version>${你的特殊 spring-boot 版本}</version>
+    </dependency>
+    <!-- 省略其他你需要指定版本的 spring boot 组件-->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <version>${你的特殊 spring-boot 版本}</version>
+    </dependency>
+  </dependencies>
 </dependencyManagement>
 ```
 
@@ -148,10 +148,10 @@ spring.application.name=xxx
 
 ```java
 public interface HyggeCode<C, E> {
-    boolean serious();
-    String getPublicMessage();
-    <Co> Co getCode();
-    <Ex>Ex getExtraInfo();
+  boolean serious();
+  String getPublicMessage();
+  <Co> Co getCode();
+  <Ex>Ex getExtraInfo();
 }
 ```
 
@@ -194,38 +194,38 @@ public interface HyggeCode<C, E> {
 
 ```xml
 <dependencies>
-    <dependency>
+  <dependency>
+    <groupId>io.github.soupedog</groupId>
+    <artifactId>hygge-web-toolkit</artifactId>
+    <version>${hygge.version}</version>
+    <exclusions>
+      <exclusion>
+        <artifactId>hygge-logging-logback</artifactId>
         <groupId>io.github.soupedog</groupId>
-        <artifactId>hygge-web-toolkit</artifactId>
-        <version>${hygge.version}</version>
-        <exclusions>
-            <exclusion>
-                <artifactId>hygge-logging-logback</artifactId>
-                <groupId>io.github.soupedog</groupId>
-            </exclusion>
-        </exclusions>
-    </dependency>
-    <dependency>
-        <groupId>io.github.soupedog</groupId>
-        <artifactId>hygge-logging-log4j</artifactId>
-        <version>${hygge.version}</version>
-    </dependency>
-    <dependency>
+      </exclusion>
+    </exclusions>
+  </dependency>
+  <dependency>
+    <groupId>io.github.soupedog</groupId>
+    <artifactId>hygge-logging-log4j</artifactId>
+    <version>${hygge.version}</version>
+  </dependency>
+  <dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-log4j2</artifactId>
+    <version>${spring.boot.version}</version>
+  </dependency>
+  <dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-test</artifactId>
+    <version>${spring.boot.version}</version>
+    <exclusions>
+      <exclusion>
+        <artifactId>spring-boot-starter-logging</artifactId>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-log4j2</artifactId>
-        <version>${spring.boot.version}</version>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-test</artifactId>
-        <version>${spring.boot.version}</version>
-        <exclusions>
-            <exclusion>
-                <artifactId>spring-boot-starter-logging</artifactId>
-                <groupId>org.springframework.boot</groupId>
-            </exclusion>
-        </exclusions>
-    </dependency>
+      </exclusion>
+    </exclusions>
+  </dependency>
 </dependencies>
 ```
 
@@ -257,7 +257,7 @@ public interface HyggeCode<C, E> {
 | hygge.logging.logback.pattern.fileNamePattern.root                  | 日志输出目标为 ``OutputModeEnum.FILE`` 时，才需要的参数。指定非业务日志的日志文件输出完整路径。日志文件按时间滚动通过该参数指定如： ``D:\\var\\log\\root-%d{yyyy-MM-dd}.%i.log`` |             |
 | hygge.logging.logback.pattern.fileNamePattern.hygge                  | 日志输出目标为 ``OutputModeEnum.FILE`` 时，才需要的参数。指定业务日志的日志文件输出完整路径。日志文件按时间滚动通过该参数指定如： ``D:\\var\\log\\hygge-%d{yyyy-MM-dd}.%i.log`` |             |
 | hygge.logging.logback.pattern.file.maxSize                  | 日志输出目标为 ``OutputModeEnum.FILE`` 时，才需要的参数。指定日志文件大小最大值，超出则自动新建文件滚动保存                                                          | ``2MB``     |
-| hygge.logging.logback.pattern.file.maxHistory                  | 日志输出目标为 ``OutputModeEnum.FILE`` 时，才需要的参数。指定日志归档最大保留时间( 示例： ``1`` 代表保留一个月)                                                   | ``0`` 即永久保存 |
+| hygge.logging.logback.pattern.file.maxHistory                  | 日志输出目标为 ``OutputModeEnum.FILE`` 时，才需要的参数。指定日志归档文件最大保留数量( 示例：如果配置的按月滚动 ``1`` 代表保留一个月，按日滚动则代表保留一天)                            | ``0`` 即永久保存 |
 
 #### log4j 独占配置项
 
@@ -600,10 +600,86 @@ public class LoginInfo implements HyggeLogInfoObject {
 
 | 配置项                                   | 备注                                                                                               | 默认值                                 |
 |---------------------------------------|--------------------------------------------------------------------------------------------------|-------------------------------------|
-| hygge.utils.httpHelper.default.autoRegister                | 是否自动将 ``HttpHelper`` 默认实例注册到 ``Spring`` ，以便您通过 ``@Autowired`` 等方式获取 ``HttpHelper`` 实例            | ``true``                            |
+| hygge.utils.httpHelper.default.autoRegister                | 是否自动将 ``HttpHelper`` 默认实例注册到 ``Spring`` ，以便您通过 ``@Autowired`` 等方式获取 ``HttpHelper`` 实例。详情可见 ``hygge.web.config.HttpHelperAutoConfiguration``      | ``true``                            |
 | hygge.utils.httpHelper.default.ignoreSSL                | 若未明确指定网络请求相关配置项时，将使用默认配置。默认是否忽略 ``https`` 请求证书校验                                                 | ``false``                           |
 | hygge.utils.httpHelper.default.logType                | 若未明确指定网络请求相关配置项时，将使用默认配置。默认自动日志的类型，可选项见 ``hygge.web.utils.http.configuration.inner.HttpLogType`` | ``HttpLogType.NO_RESPONSE_HEADERS`` |
 | hygge.utils.httpHelper.default.connection.connectTimeOut                | 若未明确指定网络请求相关配置项时，将使用默认配置。默认的连接创建超时时间                                                             | ``10S``                             |
 | hygge.utils.httpHelper.default.connection.readTimeOut                | 若未明确指定网络请求相关配置项时，将使用默认配置。默认的请求读取超时时间                                                             | ``60S``                             |
 | hygge.utils.httpHelper.default.connection.maxTotal                | 若未明确指定网络请求相关配置项时，将使用默认配置。该 ``HttpHelper`` 实例最大并发请求数                                              | ``400``                             |
-| hygge.utils.httpHelper.default.connection.maxPerRoute                | 若未明确指定网络请求相关配置项时，将使用默认配置。该 ``HttpHelper`` 实例单个域下最大并发请求数                                        | ``200``                             |
+| hygge.utils.httpHelper.default.connection.maxPerRoute                | 若未明确指定网络请求相关配置项时，将使用默认配置。该 ``HttpHelper`` 实例单个域下最大并发请求数                                          | ``200``                             |
+
+#### 使用示例
+
+下方提到的 ``YourRequestEntity.class``、``ApiResponse.class`` 是简单的 ``POJO``，根据您的业务随时变更
+
+```java
+import hygge.web.utils.http.bo.HttpResponse;
+import hygge.web.utils.http.configuration.HttpHelperRequestConfiguration;
+import hygge.web.utils.http.configuration.inner.HttpLogType;
+import hygge.web.utils.http.definitions.HttpHelper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+
+@Component
+public class RestClient {
+  @Autowired
+  private HttpHelper httpHelper;
+
+  public void requestGetApi() {
+    HttpResponse<Void, ApiResponse> responseTemp = httpHelper.get("https://www.testapi.com", ApiResponse.class);
+
+    if (responseTemp.isSuccess()) {
+      // 如果 HTTP Status Code 是 200
+      ApiResponse response = responseTemp.getData();
+
+    } else {
+      // 如果 HTTP Status Code 不是 200
+    }
+  }
+
+  public void requestPostApi() {
+    HttpResponse<YourRequestEntity, ApiResponse> responseTemp = httpHelper.post("https://www.testapi.com",
+            httpHelper.newHeaderWithBasicAuth("name", "password", MediaType.APPLICATION_JSON),
+            new YourRequestEntity(),
+            ApiResponse.class);
+
+    if (responseTemp.expected(HttpStatus.OK, HttpStatus.ACCEPTED)) {
+      // 如果 HTTP Status Code 是 200/202 的任意一种
+      ApiResponse response = responseTemp.getData();
+    } else {
+      // 如果 HTTP Status Code 不是 200/202 的任意一种
+    }
+  }
+
+  public void requestWithConfiguration() {
+    // 改接口关闭出入参日志，忽略 https 证书验证，连接、读取超时时间均为 1 s
+    HttpHelperRequestConfiguration configuration = new HttpHelperRequestConfiguration(HttpLogType.NONE, true, 1000, 1000);
+
+    HttpResponse<YourRequestEntity, ApiResponse> responseTemp = httpHelper.sendRequest(configuration, "https://www.testapi.com",
+            HttpMethod.PUT,
+            httpHelper.newDefaultHeaders(),
+            new YourRequestEntity(),
+            String.class,
+            ApiResponse.class);
+  }
+
+  public void downloadFile() {
+    HttpResponse<Void, byte[]> response = httpHelper.doRequest(null, "https://www.testapi/test.png", HttpMethod.GET, httpHelper.newDefaultHeaders(), null, byte[].class, byte[].class);
+  }
+
+  public void uploadFile() {
+    MultiValueMap<String, Object> requestBody = new LinkedMultiValueMap<>();
+    // requestBody 赋值过程省略，和 RestTemplate resource 方式完全一致
+
+    // 改接口关闭出入参日志，忽略 https 证书验证，连接、读取超时时间均为 1 s
+    HttpHelperRequestConfiguration configuration = new HttpHelperRequestConfiguration(HttpLogType.NONE, true, 1000, 1000);
+
+    HttpResponse<MultiValueMap<String, Object>, ApiResponse> responseTemp = httpHelper.doRequest(configuration, "https://www.testapi.com", HttpMethod.POST, httpHelper.newDefaultHeaders(), requestBody, String.class, ApiResponse.class);
+  }
+}
+```
