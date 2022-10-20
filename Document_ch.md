@@ -56,7 +56,7 @@ spring.application.name=xxx
 </dependency>
 ```
 
-``hygge-web-toolkit`` 依赖了 ``spring-boot`` 相关组件，但并未对 ``spring-boot`` 版本有强制要求，您可以通过如 ``<parent/>`` 的方式在 ``.pom`` 中来主动指定，就像下面一样
+``hygge-web-toolkit`` 依赖了 ``spring-boot`` 相关组件，但并未对 ``spring-boot`` 版本有强制要求，您可以通过下列任意一种方式来指定特定版本：
 
 ```xml
 <parent>
@@ -156,11 +156,11 @@ public interface HyggeCode<C, E> {
 ```
 
 - ``serious()`` 用于告知异常的捕获者，这个异常是可以自愈还是需要开发人员人工介入检查的，如果返回 ``false`` ，那么则认为这个异常应用正常运行时符合预期的异常，不代表应用功能不可用。
-- ``getPublicMessage()`` 用于隐藏异常原始信息，并指定已脱敏可对外暴露的公开信息。应用场景例子：如果数据库操作语句执行失败，有可能会返回具体执行的 ``sql`` 信息，我们可以通过这个强制用已脱敏的 "服务器正忙，请稍后再试。" 返回给客户端。
+- ``getPublicMessage()`` 用于隐藏异常原始信息，并指定已脱敏可对外暴露的公开信息。应用场景例子：如果数据库操作语句执行失败，有可能会返回具体执行的 ``sql`` 信息，我们可以通过该方法的返回值强制用已脱敏的 "服务器正忙，请稍后再试。" 返回给客户端。
   - 如果该方法返回 ``null``：意味着该异常携带的信息是无需对外保密的，``Throwable.getMessage()`` 可能会直接暴露给调用方。
-  - 如果该方法返回字符串：意味着该异常携带的信息是需对外保密的，应用日志里仍会忠实记录 ``Throwable.getMessage()`` 内容，但对客户端暴露的信息默认为 ``getPublicMessage()`` 返回的信息。
+  - 如果该方法返回字符串：意味着该异常携带的信息是需对外保密的，应用日志里仍会忠实记录 ``Throwable`` 相关内容，而客户端能感知到的信息默认为 ``getPublicMessage()`` 返回的信息。
 - ``getCode()`` 用于指定当前异常对应的业务码，``hygge.commons.exceptions.code.GlobalHyggeCode`` 是 ``hygge-commons`` 提供的默认业务码，您可以参照它来实现自定义的业务码 ，例如 100 代表 token 无效——已过期、101 代表 token 无效——不存在……。 当然，"业务码" 的数据类型并未做要求，它可以是 Integer、String 或是任何您自定义的类型。
-- ``getExtraInfo()`` 这个方法不常用，用于令异常可携带除字符串以外的额外信息，默认均为 ``null``。您可以把它当做 ``Context`` 容器使用，便于为异常捕获者提供一些额外信息，如果需要的话。
+- ``getExtraInfo()`` 这个方法不常用，用于令异常携带额外信息，默认均为 ``null``。您可以把它当做数据容器使用，便于为异常捕获者提供一些额外信息，如果有必要的话。
 
 ### 异常清单
 
@@ -252,12 +252,12 @@ public interface HyggeCode<C, E> {
 
 #### logback 独占配置项
 
-| 配置项                                   | 备注                                                                                                                          | 默认值         |
-|---------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|-------------|
-| hygge.logging.logback.pattern.fileNamePattern.root                  | 日志输出目标为 ``OutputModeEnum.FILE`` 时，才需要的参数。指定非业务日志的日志文件输出完整路径。日志文件按时间滚动通过该参数指定如： ``D:\\var\\log\\root-%d{yyyy-MM-dd}.%i.log`` |             |
-| hygge.logging.logback.pattern.fileNamePattern.hygge                  | 日志输出目标为 ``OutputModeEnum.FILE`` 时，才需要的参数。指定业务日志的日志文件输出完整路径。日志文件按时间滚动通过该参数指定如： ``D:\\var\\log\\hygge-%d{yyyy-MM-dd}.%i.log`` |             |
-| hygge.logging.logback.pattern.file.maxSize                  | 日志输出目标为 ``OutputModeEnum.FILE`` 时，才需要的参数。指定日志文件大小最大值，超出则自动新建文件滚动保存                                                          | ``2MB``     |
-| hygge.logging.logback.pattern.file.maxHistory                  | 日志输出目标为 ``OutputModeEnum.FILE`` 时，才需要的参数。指定日志归档文件最大保留数量( 示例：如果配置的按月滚动 ``1`` 代表保留一个月，按日滚动则代表保留一天)                            | ``0`` 即永久保存 |
+| 配置项                                   | 备注                                                                                                                           | 默认值         |
+|---------------------------------------|------------------------------------------------------------------------------------------------------------------------------|-------------|
+| hygge.logging.logback.pattern.fileNamePattern.root                  | 日志输出目标为 ``OutputModeEnum.FILE`` 时，才需要的参数。指定非业务日志的日志文件输出完整路径。日志文件按时间滚动通过该参数指定，如： ``D:\\var\\log\\root-%d{yyyy-MM-dd}.%i.log`` |             |
+| hygge.logging.logback.pattern.fileNamePattern.hygge                  | 日志输出目标为 ``OutputModeEnum.FILE`` 时，才需要的参数。指定业务日志的日志文件输出完整路径。日志文件按时间滚动通过该参数指定，如： ``D:\\var\\log\\hygge-%d{yyyy-MM-dd}.%i.log`` |             |
+| hygge.logging.logback.pattern.file.maxSize                  | 日志输出目标为 ``OutputModeEnum.FILE`` 时，才需要的参数。指定日志文件大小最大值，超出则自动新建文件滚动保存                                                           | ``2MB``     |
+| hygge.logging.logback.pattern.file.maxHistory                  | 日志输出目标为 ``OutputModeEnum.FILE`` 时，才需要的参数。指定日志归档文件最大保留数量( 示例：如果配置的按月滚动 ``1`` 代表保留一个月，按日滚动则代表保留一天)                             | ``0`` 即永久保存 |
 
 #### log4j 独占配置项
 
@@ -269,9 +269,7 @@ public interface HyggeCode<C, E> {
 
 ## 暴露端点模板接口
 
-``hygge-web-toolkit`` 仅在 ``Spring-MVC`` 的基础上通过接口等方式，限制了端点返回值并提供了一些语法糖和常用功能注解。所以对外暴露端点和 ``Spring-MVC`` 的方式并无明显不同，
-
-在你的 ``Controller`` 层对象的基础上实现接口 ``HyggeController<ResponseEntity<?>>`` 即可
+``Spring-MVC`` 环境中对外暴露端点的方法对 ``hygge-web-toolkit`` 同样适用，如果你愿意更进一步使用 ``hygge-web-toolkit``，你可以在自身业务代码上去实现 ``hygge-web-toolkit`` 相关接口即：``Controller`` 层对象的基础上实现接口 ``HyggeController<ResponseEntity<?>>``
 
 你将得到的能力：
 
@@ -314,9 +312,10 @@ public interface HyggeCode<C, E> {
 
 #### 配置项
 
-| 配置项                                   | 备注                                                       | 默认值                           |
-|---------------------------------------|----------------------------------------------------------|-------------------------------|
+| 配置项                                   | 备注                                     | 默认值                           |
+|---------------------------------------|----------------------------------------|-------------------------------|
 | hygge.web-toolkit.controller.log.autoRegister                | 是否对 ``HyggeController`` 的实现类开启端点自动日志功能 |              ``true``                   |
+| hygge.web-toolkit.controller.log.aspectOrder                | 端点自动日志功能基于 AOP 实现，该参数可以指定切面优先级         |              ``Ordered.LOWEST_PRECEDENCE - 2``                   |
 
 #### 注解
 
@@ -373,22 +372,22 @@ public ResponseEntity<?> testAPI(Object requestEntity, Object requestEntity2) {
 
 ### UtilsCreator
 
-未避免工具的重复创建与规范工具的使用，``hygge-project`` 提供了单例对象 ``hygge.utils.UtilsCreator`` 来提供实现了 ``hygge.utils.HyggeUtil`` 接口对象的构造能力。
+未避免工具的重复创建与规范工具的使用，``hygge-project`` 提供了单例对象 ``hygge.utils.UtilsCreator`` 来提供 ``hygge.utils.HyggeUtil`` 接口对象的构造能力。
 
-如果您想快速获得一个 ``hygge.utils.HyggeUtil`` 实例，类似下面的代码您将会经常使用：
+如果您想快速获得一个 ``hygge.utils.HyggeUtil`` 默认实例，类似下面的代码您将会经常使用：
 
 ```java
 ParameterHelper parameterHelper = UtilsCreator.INSTANCE.getDefaultInstance(ParameterHelper.class);
 CollectionHelper collectionHelper = UtilsCreator.INSTANCE.getDefaultInstance(CollectionHelper.class);
 ```
 
-如果您希望为自己的业务对象快速导入常见的 ``hygge.utils.HyggeUtil``，您可以令业务类直接继承 ``hygge.web.template.HyggeWebUtilContainer`` 。
+如果您希望为自己的业务对象快速导入常见的 ``hygge.utils.HyggeUtil``，减少繁琐的类内部属性定义，您可以令业务类直接继承 ``hygge.web.template.HyggeWebUtilContainer`` ，常用工具将以 ``protect`` 的方式传递给子类。
 
 ### 工具的自定义扩展
 
-``hygge.utils.HyggeUtil`` 已被有意设计为便于扩展的，通常主体功能会包含在 ``hygge.utils.base`` 包下，您只需继承该包下的基类，便可快速实现默认工具的大多数功能，并可根据自身要求按需重写特定方法扩展出自定义的工具。接下来我们以 ``TimeHelper`` 为例，演示一下如何扩展。
+``hygge.utils.HyggeUtil`` 已被有意设计为便于扩展的，通常主体功能会包含在 ``hygge.utils.base`` 包下，您只需继承该包下的基类，便可快速实现默认工具的大多数功能，并可根据自身要求按需重写特定方法而扩展出自定义的工具。接下来我们以 ``TimeHelper`` 为例，演示一下如何扩展。
 
-假设我们部署的应用在东七区，那么我们应用展示的时间戳应以东七区为标准。又因为默认的 ``TimeHelper`` 指定了时区为东八区，所以默认的 ``TimeHelper`` 我们不应使用，而需要自定义一个新的 默认的 ``TimeHelper``
+假设我们部署的应用在东七区，那么我们应用展示的时间戳应以东七区为标准。又因为默认的 ``TimeHelper`` 指定了时区为东八区，所以我们需要自定义一个新的 ``TimeHelper``
 
 ```java
 import hygge.utils.base.BaseTimeHelper;
