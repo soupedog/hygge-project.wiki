@@ -369,12 +369,23 @@ public ResponseEntity<?> testAPI(Object requestEntity, Object requestEntity2) {
 
 ```java
 /**
- * 此处演示的是通过特殊的 Dto 实体配置 ControllerLog 日志脱敏不展示 prefix 和 password
+ * 此处演示的是通过注解配置 ControllerLog 日志脱敏不展示 prefix 和 password
  * <p>
- * Dto 需要实现 {@link HyggeLogInfoObject} 接口
+ * outputParamExpressions 中出现 "main" 是因为： {@link HyggeController#success(Object)} 默认返回的是 {@link HyggeControllerResponse} 类型，所以表达式是在访问 {@link HyggeControllerResponse} 实例
  */
-@PostMapping("/logConfig/user/specialDto")
-public ResponseEntity<?> createUserSpecialDto(@RequestBody UserSpecialForLog user,
+@ControllerLog(
+        ignoreParamNames = {"prefix"},
+        inputParamGetExpressions = {
+                @HyggeExpressionInfo(rootObjectName = "user", name = "change-uid", value = "uid"),
+                @HyggeExpressionInfo(rootObjectName = "user", name = "change-userName", value = "userName")
+        },
+        outputParamExpressions = {
+                @HyggeExpressionInfo(rootObjectName = "#root", name = "change-uid-response", value = "main == null ? null : main.uid"),
+                @HyggeExpressionInfo(rootObjectName = "#root", name = "change-userName-response", value = "main == null ? null : main.userName")
+        }
+)
+@PostMapping("/logConfig/user/annotation")
+public ResponseEntity<?> createUserAnnotation(@RequestBody User user,
                                               @RequestParam(value = "prefix", required = false) String prefix) {
     String randomUid = randomHelper.getRandomString(6, StringCategoryEnum.A_Z, StringCategoryEnum.a_z, StringCategoryEnum.NUMBER);
 
