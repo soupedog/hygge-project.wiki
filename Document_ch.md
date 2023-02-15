@@ -401,7 +401,7 @@ public ResponseEntity<?> testAPI(Object requestEntity, Object requestEntity2) {
 注解生效前日志样例
 
 ```text
-2023-02-15 23:05:28.108  INFO 1504 --- [io-8080-exec-10] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"POST","path":"/logConfig/user/standard","input":{"user":{"uid":"123If77rp","userName":"string","pw":"string"},"prefix":"123"},"output":{"code":200,"main":{"uid":"123If77rp","userName":"string","pw":"string"}},"cost":13}
+2023-02-15 23:05:28.108  INFO 1504 --- [io-8080-exec-10] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"POST","path":"/logConfig/user/annotation","input":{"user":{"uid":"123If77rp","userName":"string","pw":"string"},"prefix":"123"},"output":{"code":200,"main":{"uid":"123If77rp","userName":"string","pw":"string"}},"cost":13}
 ```
 
 注解生效后日志样例
