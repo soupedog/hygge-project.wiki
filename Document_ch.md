@@ -1,22 +1,42 @@
 # 简介
 
-本项目是一个开箱即用，为 java web 应用开发提供常用的工具与模板的库，它使用起来和 ``spring-boot-starter-web`` 极其相似。
+- 您在为设计统一的具备高扩展性的异常系统而烦恼吗？
+- 您在为没有 Rest API 请求、响应日志而烦恼吗？
+- 您在为缺乏功能强大的 Http 请求工具而烦恼吗？
+- 您在为琐碎又繁琐的日志系统配置而烦恼吗？
+- 您在为基本数据类型间的相互转化与参数赋默认值而烦恼吗？
 
-``hygge-project`` 包括下列子模块：
+如果您回答，是的！那么我非常推荐使用 ``hygge-project``。
 
-- hygge-commons：hygge 核心对象(包括异常、业务对象)
-- hygge-commons-spring-boot：初始化 ``HyggeSpringContext``，为其他模块提供帮助
-- hygge-logging：协助简化日志框架配置，并使日志对输出 json 格式记录有良好的支持
-- hygge-utils： 数据的转化、校验、遍历等工具
-- hygge-web-toolkit：提供 web 应用开发模板工具与网络请求工具
+| 模块组成                      | 描述                                   |
+|---------------------------|--------------------------------------|
+| hygge-commons             | hygge 核心对象(包括异常、业务对象)                |
+| hygge-commons-spring-boot | 初始化 ``HyggeSpringContext``，为其他模块提供帮助 |
+| hygge-logging             | 协助简化日志框架配置，并使日志对输出 json 格式记录有良好的支持   |
+| hygge-utils               | 数据的转化、校验、遍历等工具                       |
+| hygge-web-toolkit         | 提供 web 应用开发模板工具与网络请求工具               |
 
-``hygge-web-toolkit`` 是 ``hygge-project`` 中最核心的库，它聚合了 ``hygge-commons``、``hygge-commons-spring-boot``、``hygge-logging``、``hygge-utils`` 模块。一旦您为自己的项目引入了 ``hygge-web-toolkit``，您就获取到了 ``hygge-project`` 的绝大多数特性。
+## Java 版本要求
 
-***Tips：** 引入 ``hygge-web-toolkit`` 后，会自动引入 ``spring-boot-starter-web``，无需额外配置*
+请确保您的 java 版本不低于 ``Java SDK v1.8``
+
+***Warning：** 该项目依赖 ``spring-boot`` 生态，如果未来 ``spring-boot`` 全面放弃 java 低版本，该项目也将逐步放弃对低版本 java 的支持*
 
 # 主要功能
 
-现阶段，只需引入 ``hygge-web-toolkit`` 即可获得 ``hygge-project`` 的下列功能：
+``hygge-web-toolkit`` 被设计成了一个 ``spring-boot`` 的 ``starter``。它也依赖了其他库，下列的依赖将自动被引入，您无需再手动进行配置：
+
+- Hygge-Project
+  - hygge-commons
+  - hygge-commons-spring-boot
+  - hygge-logging
+  - hygge-utils
+- Third Party Dependencies
+  - spring-boot-starter-web
+  - spring-boot-starter-aop
+  - httpclient
+
+在您将 ``hygge-web-toolkit`` 引入项目后，就获得了 ``hygge-project`` 的下列功能：
 
 - 全局统一的语义化异常
 - 自动进行日志框架配置，使应用对输出 ``json`` 格式日志有良好的支持，目前已支持的日志框架
@@ -27,36 +47,34 @@
 - 标准化的对外暴露端点模板工具
 - 自动记录对外暴露端点的请求出入参日志
 
-# 示例项目
-
-最基础可运行的样例工程可参见 [web-application-example](https://github.com/soupedog/hygge-project/tree/main/web-application-example)
-
 # 快速开始
 
-请确保您已经为项目指定了名称，例如：
-在 ``application.properties`` 里，您已经添加了
+请确保您已经为项目指定了名称，否则应用将不被允许启动。
+例如：您需要将 ``spring.application.name`` 添加到 ``application.properties`` 里。
 
 ```properties
 spring.application.name=xxx
 ```
 
-## Java 版本要求
-
-请确保您的 java 版本不低于 ``Java SDK v1.8``
-
-***Warning：** 该项目依赖 ``spring-boot`` 生态，如果未来 ``spring-boot`` 全面放弃 java 低版本，该项目也将逐步放弃对低版本 java 的支持*
-
 ## maven 依赖
+
+<p align="center">
+  <a href="https://search.maven.org/search?q=g:io.github.soupedog%20AND%20a:hygge-web-toolkit">
+    <img alt="maven" src="https://img.shields.io/maven-central/v/io.github.soupedog/hygge-web-toolkit.svg?style=flat-square">
+  </a>
+</p>
 
 ```xml
 <dependency>
   <groupId>io.github.soupedog</groupId>
   <artifactId>hygge-web-toolkit</artifactId>
-  <version>0.0.1</version>
+  <version>{最新的版本}</version>
 </dependency>
 ```
 
 ``hygge-web-toolkit`` 依赖了 ``spring-boot`` 相关组件，但并未对 ``spring-boot`` 版本有强制要求，您可以通过下列任意一种方式来指定特定版本：
+
+- ``<parent/>``
 
 ```xml
 <parent>
@@ -67,7 +85,7 @@ spring.application.name=xxx
 </parent>
 ```
 
-或者
+- ``<dependencyManagement/>``
 
 ```xml
 <dependencyManagement>
@@ -86,6 +104,10 @@ spring.application.name=xxx
   </dependencies>
 </dependencyManagement>
 ```
+
+## 示例项目
+
+最基础可运行的样例工程： [web-application-example](https://github.com/soupedog/hygge-project/tree/main/web-application-example)
 
 # 开发者参考书
 
