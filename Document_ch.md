@@ -327,7 +327,7 @@ public interface HyggeCode<C, E> {
 日志示例：
 
 ```text
-2022-10-01 21:11:56.714  INFO 2436 --- [nio-8080-exec-1] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"GET","path":"/testAPI","input":{"requestEntity":{},"requestEntity2":{}},"output":{"code":200,"main":{}}},"cost":14}
+2023-02-15 23:05:28.108  INFO 1504 --- [io-8080-exec-10] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"POST","path":"/logConfig/user/standard","input":{"user":{"uid":"123If77rp","userName":"string","pw":"string"},"prefix":"123"},"output":{"code":200,"main":{"uid":"123If77rp","userName":"string","pw":"string"}},"cost":13}
 ```
 
 **Tips：** ``cost`` 为请求耗时(毫秒)
@@ -365,29 +365,49 @@ public ResponseEntity<?> testAPI(Object requestEntity, Object requestEntity2) {
 }
 ```
 
-##### 仅记录 ``/testAPI`` 出入参中的部分字段
+##### 脱敏仅记录出入参中的部分字段
 
 ```java
-@GetMapping("/testAPI")
-@ControllerLog(
-    inputParamGetExpressions = {@HyggeExpressionInfo(rootObjectName = "requestEntity", name = "key1", value = "requestEntity== null ? null : requestEntity.name")},
-    outputParamExpressions = {@HyggeExpressionInfo(rootObjectName = "#root", name = "key2", value = "main == null ? null : main.info")}
-)
-public ResponseEntity<?> testAPI(Object requestEntity, Object requestEntity2) {
-    return success(new Car(……省略若干个构造属性……));
-}
+    /**
+     * 此处演示的是通过注解配置 ControllerLog 日志脱敏不展示 prefix 和 password
+     * <p>
+     * outputParamExpressions 中出现 "main" 是因为： {@link HyggeController#success(Object)} 默认返回的是 {@link HyggeControllerResponse} 类型，所以表达式是在访问 {@link HyggeControllerResponse} 实例
+     */
+    @ControllerLog(
+            ignoreParamNames = {"prefix"},
+            inputParamGetExpressions = {
+                    @HyggeExpressionInfo(rootObjectName = "user", name = "change-uid", value = "uid"),
+                    @HyggeExpressionInfo(rootObjectName = "user", name = "change-userName", value = "userName")
+            },
+            outputParamExpressions = {
+                    @HyggeExpressionInfo(rootObjectName = "#root", name = "change-uid-response", value = "main == null ? null : main.uid"),
+                    @HyggeExpressionInfo(rootObjectName = "#root", name = "change-userName-response", value = "main == null ? null : main.userName")
+            }
+    )
+    @PostMapping("/logConfig/user/annotation")
+    public ResponseEntity<?> createUserAnnotation(@RequestBody User user,
+                                                  @RequestParam(value = "prefix", required = false) String prefix) {
+        String randomUid = randomHelper.getRandomString(6, StringCategoryEnum.A_Z, StringCategoryEnum.a_z, StringCategoryEnum.NUMBER);
+
+        if (parameterHelper.isNotEmpty(prefix)) {
+            randomUid = prefix.concat(randomUid);
+        }
+        user.setUid(randomUid);
+
+        return success(user);
+    }
 ```
 
 注解生效前日志样例
 
 ```text
-2022-10-01 21:11:56.714  INFO 2436 --- [nio-8080-exec-1] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"GET","path":"/testAPI","input":{"requestEntity":{"name":"mockName"},"requestEntity2":{}},"output":{"code":200,"main":{"info":{"x":1}}}},"cost":14}
+2023-02-15 23:05:28.108  INFO 1504 --- [io-8080-exec-10] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"POST","path":"/logConfig/user/standard","input":{"user":{"uid":"123If77rp","userName":"string","pw":"string"},"prefix":"123"},"output":{"code":200,"main":{"uid":"123If77rp","userName":"string","pw":"string"}},"cost":13}
 ```
 
 注解生效后日志样例
 
 ```text
-2022-10-01 21:11:56.714  INFO 2436 --- [nio-8080-exec-1] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"GET","path":"/testAPI","input":{"key1":"mockName"},"output":{"key2":{"x":1}},"cost":14}
+2023-02-15 23:07:17.349  INFO 1504 --- [nio-8080-exec-6] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"POST","path":"/logConfig/user/annotation","input":{"change-uid":"string","change-userName":"string"},"output":{"change-userName-response":"string","change-uid-response":"456sB63G6"},"cost":3}
 ```
 
 ## 工具包
