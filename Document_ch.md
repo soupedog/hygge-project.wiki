@@ -27,21 +27,21 @@
 ``hygge-web-toolkit`` 被设计成了一个 ``spring-boot`` 的 ``starter``。它也依赖了其他库，下列的依赖将自动被引入，您无需再手动进行配置：
 
 - Hygge-Project
-  - hygge-commons
-  - hygge-commons-spring-boot
-  - hygge-logging
-  - hygge-utils
+    - hygge-commons
+    - hygge-commons-spring-boot
+    - hygge-logging
+    - hygge-utils
 - Third Party Dependencies
-  - spring-boot-starter-web
-  - spring-boot-starter-aop
-  - httpclient
+    - spring-boot-starter-web
+    - spring-boot-starter-aop
+    - httpclient
 
 在您将 ``hygge-web-toolkit`` 引入项目后，就获得了 ``hygge-project`` 的下列功能：
 
 - 全局统一的语义化异常
 - 自动进行日志框架配置，使应用对输出 ``json`` 格式日志有良好的支持，目前已支持的日志框架
-  - logback
-  - log4j
+    - logback
+    - log4j
 - 基于 ``RestTemplate`` 二次封装的网络请求工具，每个调用的 API 都可单独配置超时时间等参数、自动记录请求日志、提供便捷实用的语法糖
 - 业务开发中经常会需要的一些数据校验、取值、遍历等工具
 - 标准化的对外暴露端点模板工具
@@ -65,10 +65,11 @@ spring.application.name=xxx
 </p>
 
 ```xml
+
 <dependency>
-  <groupId>io.github.soupedog</groupId>
-  <artifactId>hygge-web-toolkit</artifactId>
-  <version>{最新的版本}</version>
+    <groupId>io.github.soupedog</groupId>
+    <artifactId>hygge-web-toolkit</artifactId>
+    <version>{最新的版本}</version>
 </dependency>
 ```
 
@@ -77,31 +78,33 @@ spring.application.name=xxx
 - ``<parent/>``
 
 ```xml
+
 <parent>
-  <groupId>org.springframework.boot</groupId>
-  <artifactId>spring-boot-starter-parent</artifactId>
-  <version>${你的特殊 spring-boot 版本}</version>
-  <relativePath/> <!-- lookup parent from repository -->
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>${你的特殊 spring-boot 版本}</version>
+    <relativePath/> <!-- lookup parent from repository -->
 </parent>
 ```
 
 - ``<dependencyManagement/>``
 
 ```xml
+
 <dependencyManagement>
-  <dependencies>
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-web</artifactId>
-      <version>${你的特殊 spring-boot 版本}</version>
-    </dependency>
-    <!-- 省略其他你需要指定版本的 spring boot 组件-->
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-test</artifactId>
-      <version>${你的特殊 spring-boot 版本}</version>
-    </dependency>
-  </dependencies>
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <version>${你的特殊 spring-boot 版本}</version>
+        </dependency>
+        <!-- 省略其他你需要指定版本的 spring boot 组件-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <version>${你的特殊 spring-boot 版本}</version>
+        </dependency>
+    </dependencies>
 </dependencyManagement>
 ```
 
@@ -113,7 +116,8 @@ spring.application.name=xxx
 
 ## HyggeSpringContext
 
-``HyggeSpringContext`` 是 ``hygge-commons-spring-boot`` 模块提供的一个上下文对象，它会在 ``spring-boot`` 环境中自动注册与装配，该对象用于对其他 ``hygge-project`` 模块提供支持。
+``HyggeSpringContext`` 是 ``hygge-commons-spring-boot`` 模块提供的一个上下文对象，它会在 ``spring-boot``
+环境中自动注册与装配，该对象用于对其他 ``hygge-project`` 模块提供支持。
 
 ### 运行环境
 
@@ -170,18 +174,24 @@ spring.application.name=xxx
 
 ```java
 public interface HyggeCode<C, E> {
-  boolean serious();
-  String getPublicMessage();
-  <Co> Co getCode();
-  <Ex>Ex getExtraInfo();
+    boolean serious();
+
+    String getPublicMessage();
+
+    <Co> Co getCode();
+
+    <Ex> Ex getExtraInfo();
 }
 ```
 
 - ``serious()`` 用于告知异常的捕获者，这个异常是可以自愈还是需要开发人员人工介入检查的，如果返回 ``false`` ，那么则认为这个异常应用正常运行时符合预期的异常，不代表应用功能不可用。
-- ``getPublicMessage()`` 用于隐藏异常原始信息，并指定已脱敏可对外暴露的公开信息。应用场景例子：如果数据库操作语句执行失败，有可能会返回具体执行的 ``sql`` 信息，我们可以通过该方法的返回值强制用已脱敏的 "服务器正忙，请稍后再试。" 返回给客户端。
-  - 如果该方法返回 ``null``：意味着该异常携带的信息是无需对外保密的，``Throwable.getMessage()`` 可能会直接暴露给调用方。
-  - 如果该方法返回字符串：意味着该异常携带的信息是需对外保密的，应用日志里仍会忠实记录 ``Throwable`` 相关内容，而客户端能感知到的信息默认为 ``getPublicMessage()`` 返回的信息。
-- ``getCode()`` 用于指定当前异常对应的业务码，``hygge.commons.exceptions.code.GlobalHyggeCode`` 是 ``hygge-commons`` 提供的默认业务码，您可以参照它来实现自定义的业务码 ，例如 100 代表 token 无效——已过期、101 代表 token 无效——不存在……。 当然，"业务码" 的数据类型并未做要求，它可以是 Integer、String 或是任何您自定义的类型。
+- ``getPublicMessage()`` 用于隐藏异常原始信息，并指定已脱敏可对外暴露的公开信息。应用场景例子：如果数据库操作语句执行失败，有可能会返回具体执行的 ``sql`` 信息，我们可以通过该方法的返回值强制用已脱敏的 "
+  服务器正忙，请稍后再试。" 返回给客户端。
+    - 如果该方法返回 ``null``：意味着该异常携带的信息是无需对外保密的，``Throwable.getMessage()`` 可能会直接暴露给调用方。
+    - 如果该方法返回字符串：意味着该异常携带的信息是需对外保密的，应用日志里仍会忠实记录 ``Throwable`` 相关内容，而客户端能感知到的信息默认为 ``getPublicMessage()`` 返回的信息。
+- ``getCode()`` 用于指定当前异常对应的业务码，``hygge.commons.exceptions.code.GlobalHyggeCode`` 是 ``hygge-commons``
+  提供的默认业务码，您可以参照它来实现自定义的业务码 ，例如 100 代表 token 无效——已过期、101 代表 token 无效——不存在……。 当然，"业务码" 的数据类型并未做要求，它可以是 Integer、String
+  或是任何您自定义的类型。
 - ``getExtraInfo()`` 这个方法不常用，用于令异常携带额外信息，默认均为 ``null``。您可以把它当做数据容器使用，便于为异常捕获者提供一些额外信息，如果有必要的话。
 
 ### 异常清单
@@ -215,39 +225,40 @@ public interface HyggeCode<C, E> {
 您需要确保项目中日志框架只存在 ``log4j``，下面提供一个 ``pom.xml`` 参考示例
 
 ```xml
+
 <dependencies>
-  <dependency>
-    <groupId>io.github.soupedog</groupId>
-    <artifactId>hygge-web-toolkit</artifactId>
-    <version>${hygge.version}</version>
-    <exclusions>
-      <exclusion>
-        <artifactId>hygge-logging-logback</artifactId>
+    <dependency>
         <groupId>io.github.soupedog</groupId>
-      </exclusion>
-    </exclusions>
-  </dependency>
-  <dependency>
-    <groupId>io.github.soupedog</groupId>
-    <artifactId>hygge-logging-log4j</artifactId>
-    <version>${hygge.version}</version>
-  </dependency>
-  <dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-log4j2</artifactId>
-    <version>${spring.boot.version}</version>
-  </dependency>
-  <dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-test</artifactId>
-    <version>${spring.boot.version}</version>
-    <exclusions>
-      <exclusion>
-        <artifactId>spring-boot-starter-logging</artifactId>
+        <artifactId>hygge-web-toolkit</artifactId>
+        <version>${hygge.version}</version>
+        <exclusions>
+            <exclusion>
+                <artifactId>hygge-logging-logback</artifactId>
+                <groupId>io.github.soupedog</groupId>
+            </exclusion>
+        </exclusions>
+    </dependency>
+    <dependency>
+        <groupId>io.github.soupedog</groupId>
+        <artifactId>hygge-logging-log4j</artifactId>
+        <version>${hygge.version}</version>
+    </dependency>
+    <dependency>
         <groupId>org.springframework.boot</groupId>
-      </exclusion>
-    </exclusions>
-  </dependency>
+        <artifactId>spring-boot-starter-log4j2</artifactId>
+        <version>${spring.boot.version}</version>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-test</artifactId>
+        <version>${spring.boot.version}</version>
+        <exclusions>
+            <exclusion>
+                <artifactId>spring-boot-starter-logging</artifactId>
+                <groupId>org.springframework.boot</groupId>
+            </exclusion>
+        </exclusions>
+    </dependency>
 </dependencies>
 ```
 
@@ -291,12 +302,13 @@ public interface HyggeCode<C, E> {
 
 ## 暴露端点模板接口
 
-``Spring-MVC`` 环境中对外暴露端点的方法对 ``hygge-web-toolkit`` 同样适用，如果你愿意更进一步使用 ``hygge-web-toolkit``，你可以在自身业务代码上去实现 ``hygge-web-toolkit`` 相关接口即：``Controller`` 层对象的基础上实现接口 ``HyggeController<ResponseEntity<?>>``
+``Spring-MVC`` 环境中对外暴露端点的方法对 ``hygge-web-toolkit`` 同样适用，如果你愿意更进一步使用 ``hygge-web-toolkit``
+，你可以在自身业务代码上去实现 ``hygge-web-toolkit`` 相关接口即：``Controller`` 层对象的基础上实现接口 ``HyggeController<ResponseEntity<?>>``
 
 你将得到的能力：
 
 - 标准化端点 response 风格。示例：
-  
+
   ```json
   {
     "code": 400,
@@ -304,13 +316,13 @@ public interface HyggeCode<C, E> {
     "main": {}
    }
   ```
-  
+
   默认提供的语法糖对应值：
-  
-  - ``code`` ： ``HyggeCode#getcode()``
-  - ``msg`` ： ``HyggeCode#getPublicMessage()``
-  - ``main`` ： 子协议 —— 即端点的实际返回对象
-    详情见 ``hygge.web.template.HyggeControllerResponse``<br/>
+
+    - ``code`` ： ``HyggeCode#getcode()``
+    - ``msg`` ： ``HyggeCode#getPublicMessage()``
+    - ``main`` ： 子协议 —— 即端点的实际返回对象
+      详情见 ``hygge.web.template.HyggeControllerResponse``<br/>
 - 自由地为端点 response 指定一个唯一对应 ``HyggeCode`` 返回给调用方
 - 自由地为每个端点的不同逻辑分支指定 HttpCode
 - 指定端点 response 的语法糖，参见接口内的 ``success()``、``fail()`` 方法及其重载方法
@@ -350,9 +362,9 @@ public interface HyggeCode<C, E> {
 ```java
 @GetMapping("/testAPI")
 @ControllerLog(enable = false)
-public ResponseEntity<?> testAPI(Object requestEntity) {
-    return success();
-}
+public ResponseEntity<?> testAPI(Object requestEntity){
+        return success();
+        }
 ```
 
 ##### 为 ``/testAPI`` 忽略入参 ``requestEntity2``
@@ -360,42 +372,42 @@ public ResponseEntity<?> testAPI(Object requestEntity) {
 ```java
 @GetMapping("/testAPI")
 @ControllerLog(ignoreParamNames = {"requestEntity2"})
-public ResponseEntity<?> testAPI(Object requestEntity, Object requestEntity2) {
-    return success();
-}
+public ResponseEntity<?> testAPI(Object requestEntity,Object requestEntity2){
+        return success();
+        }
 ```
 
 ##### 脱敏仅记录出入参中的部分字段
 
 ```java
     /**
-     * 此处演示的是通过注解配置 ControllerLog 日志脱敏不展示 prefix 和 password
-     * <p>
-     * outputParamExpressions 中出现 "main" 是因为： {@link HyggeController#success(Object)} 默认返回的是 {@link HyggeControllerResponse} 类型，所以表达式是在访问 {@link HyggeControllerResponse} 实例
-     */
-    @ControllerLog(
-            ignoreParamNames = {"prefix"},
-            inputParamGetExpressions = {
-                    @HyggeExpressionInfo(rootObjectName = "user", name = "change-uid", value = "uid"),
-                    @HyggeExpressionInfo(rootObjectName = "user", name = "change-userName", value = "userName")
-            },
-            outputParamExpressions = {
-                    @HyggeExpressionInfo(rootObjectName = "#root", name = "change-uid-response", value = "main == null ? null : main.uid"),
-                    @HyggeExpressionInfo(rootObjectName = "#root", name = "change-userName-response", value = "main == null ? null : main.userName")
-            }
-    )
-    @PostMapping("/logConfig/user/annotation")
-    public ResponseEntity<?> createUserAnnotation(@RequestBody User user,
-                                                  @RequestParam(value = "prefix", required = false) String prefix) {
-        String randomUid = randomHelper.getRandomString(6, StringCategoryEnum.A_Z, StringCategoryEnum.a_z, StringCategoryEnum.NUMBER);
+ * 此处演示的是通过注解配置 ControllerLog 日志脱敏不展示 prefix 和 password
+ * <p>
+ * outputParamExpressions 中出现 "main" 是因为： {@link HyggeController#success(Object)} 默认返回的是 {@link HyggeControllerResponse} 类型，所以表达式是在访问 {@link HyggeControllerResponse} 实例
+ */
+@ControllerLog(
+        ignoreParamNames = {"prefix"},
+        inputParamGetExpressions = {
+                @HyggeExpressionInfo(rootObjectName = "user", name = "change-uid", value = "uid"),
+                @HyggeExpressionInfo(rootObjectName = "user", name = "change-userName", value = "userName")
+        },
+        outputParamExpressions = {
+                @HyggeExpressionInfo(rootObjectName = "#root", name = "change-uid-response", value = "main == null ? null : main.uid"),
+                @HyggeExpressionInfo(rootObjectName = "#root", name = "change-userName-response", value = "main == null ? null : main.userName")
+        }
+)
+@PostMapping("/logConfig/user/annotation")
+public ResponseEntity<?> createUserAnnotation(@RequestBody User user,
+@RequestParam(value = "prefix", required = false) String prefix){
+        String randomUid=randomHelper.getRandomString(6,StringCategoryEnum.A_Z,StringCategoryEnum.a_z,StringCategoryEnum.NUMBER);
 
-        if (parameterHelper.isNotEmpty(prefix)) {
-            randomUid = prefix.concat(randomUid);
+        if(parameterHelper.isNotEmpty(prefix)){
+        randomUid=prefix.concat(randomUid);
         }
         user.setUid(randomUid);
 
         return success(user);
-    }
+        }
 ```
 
 注解生效前日志样例
@@ -419,15 +431,17 @@ public ResponseEntity<?> testAPI(Object requestEntity, Object requestEntity2) {
 如果您想快速获得一个 ``hygge.utils.HyggeUtil`` 默认实例，类似下面的代码您将会经常使用：
 
 ```java
-ParameterHelper parameterHelper = UtilsCreator.INSTANCE.getDefaultInstance(ParameterHelper.class);
-CollectionHelper collectionHelper = UtilsCreator.INSTANCE.getDefaultInstance(CollectionHelper.class);
+ParameterHelper parameterHelper=UtilsCreator.INSTANCE.getDefaultInstance(ParameterHelper.class);
+        CollectionHelper collectionHelper=UtilsCreator.INSTANCE.getDefaultInstance(CollectionHelper.class);
 ```
 
-如果您希望为自己的业务对象快速导入常见的 ``hygge.utils.HyggeUtil``，减少繁琐的类内部属性定义，您可以令业务类直接继承 ``hygge.web.template.HyggeWebUtilContainer`` ，常用工具将以 ``protect`` 的方式传递给子类。
+如果您希望为自己的业务对象快速导入常见的 ``hygge.utils.HyggeUtil``，减少繁琐的类内部属性定义，您可以令业务类直接继承 ``hygge.web.template.HyggeWebUtilContainer``
+，常用工具将以 ``protect`` 的方式传递给子类。
 
 ### 工具的自定义扩展
 
-``hygge.utils.HyggeUtil`` 已被有意设计为便于扩展的，通常主体功能会包含在 ``hygge.utils.base`` 包下，您只需继承该包下的基类，便可快速实现默认工具的大多数功能，并可根据自身要求按需重写特定方法而扩展出自定义的工具。接下来我们以 ``TimeHelper`` 为例，演示一下如何扩展。
+``hygge.utils.HyggeUtil`` 已被有意设计为便于扩展的，通常主体功能会包含在 ``hygge.utils.base``
+包下，您只需继承该包下的基类，便可快速实现默认工具的大多数功能，并可根据自身要求按需重写特定方法而扩展出自定义的工具。接下来我们以 ``TimeHelper`` 为例，演示一下如何扩展。
 
 假设我们部署的应用在东七区，那么我们应用展示的时间戳应以东七区为标准。又因为默认的 ``TimeHelper`` 指定了时区为东八区，所以我们需要自定义一个新的 ``TimeHelper``
 
@@ -448,7 +462,7 @@ public class MyTimeHelper extends BaseTimeHelper {
 如果我们想创建 ``MyTimeHelper`` 的实例，我们可以使用下方代码
 
 ```java
-MyTimeHelper myTimeHelper = UtilsCreator.INSTANCE.createHelper(MyTimeHelper.class);
+MyTimeHelper myTimeHelper=UtilsCreator.INSTANCE.createHelper(MyTimeHelper.class);
 ```
 
 ### hygge-utils-core
@@ -464,28 +478,28 @@ MyTimeHelper myTimeHelper = UtilsCreator.INSTANCE.createHelper(MyTimeHelper.clas
 常见用法：
 
 ```java
-ParameterHelper parameterHelper = UtilsCreator.INSTANCE.getDefaultInstance(ParameterHelper.class);
+ParameterHelper parameterHelper=UtilsCreator.INSTANCE.getDefaultInstance(ParameterHelper.class);
 
-Object target = "123";
+        Object target="123";
 
-String stringResult;
-Integer integerResult;
-BigDecimal bigDecimalResult;
+        String stringResult;
+        Integer integerResult;
+        BigDecimal bigDecimalResult;
 
-parameterHelper.objectNotNull("score", target);
+        parameterHelper.objectNotNull("score",target);
 
-boolean isEmpty = parameterHelper.isEmpty(target);
+        boolean isEmpty=parameterHelper.isEmpty(target);
 
-stringResult = parameterHelper.string(target);
-stringResult = parameterHelper.stringNotEmpty("一个允许为空或在 6~32 闭区间的待校验的参数名称", target, 6, 32);
-stringResult = parameterHelper.stringOfNullable(target, "如果 target 为空的默认值");
+        stringResult=parameterHelper.string(target);
+        stringResult=parameterHelper.stringNotEmpty("一个允许为空或在 6~32 闭区间的待校验的参数名称",target,6,32);
+        stringResult=parameterHelper.stringOfNullable(target,"如果 target 为空的默认值");
 
-integerResult = parameterHelper.integerFormatNotEmpty("一个不可为空且只允许 6~32 闭区间的待校验的参数名称", target, 6, 32);
-integerResult = parameterHelper.integerFormatNotEmpty(target, 6, 32, "目标为空或无法转化为整数类型或不在 6~32 闭区间内的自定义异常信息");
+        integerResult=parameterHelper.integerFormatNotEmpty("一个不可为空且只允许 6~32 闭区间的待校验的参数名称",target,6,32);
+        integerResult=parameterHelper.integerFormatNotEmpty(target,6,32,"目标为空或无法转化为整数类型或不在 6~32 闭区间内的自定义异常信息");
 
-integerResult = parameterHelper.integerFormat(target, 6, "目标允许为空，默认为 6 却不为空且无法转化为整数类型的自定义异常信息");
+        integerResult=parameterHelper.integerFormat(target,6,"目标允许为空，默认为 6 却不为空且无法转化为整数类型的自定义异常信息");
 
-bigDecimalResult = parameterHelper.bigDecimalFormat("score", parameterHelper.string(target), 2, RoundingMode.HALF_UP);
+        bigDecimalResult=parameterHelper.bigDecimalFormat("score",parameterHelper.string(target),2,RoundingMode.HALF_UP);
 ```
 
 #### CollectionHelper
@@ -495,12 +509,12 @@ bigDecimalResult = parameterHelper.bigDecimalFormat("score", parameterHelper.str
 常见用法：
 
 ```java
-CollectionHelper collectionHelper = UtilsCreator.INSTANCE.getDefaultInstance(CollectionHelper.class);
+CollectionHelper collectionHelper=UtilsCreator.INSTANCE.getDefaultInstance(CollectionHelper.class);
 
-ArrayList<Object> 不定参数方式快速构造的容器 = collectionHelper.createCollection(new Object(), new Object(), new Object());
-HashSet<Object> 不定参数方式快速构造不可重复容器 = collectionHelper.createUniqueCollection(new Object(), new Object(), new Object());
+        ArrayList<Object> 不定参数方式快速构造的容器=collectionHelper.createCollection(new Object(),new Object(),new Object());
+        HashSet<Object> 不定参数方式快速构造不可重复容器=collectionHelper.createUniqueCollection(new Object(),new Object(),new Object());
 
-collectionHelper.collectionNotEmpty("不定参数方式快速构造的容器", 不定参数方式快速构造的容器);
+        collectionHelper.collectionNotEmpty("不定参数方式快速构造的容器",不定参数方式快速构造的容器);
 
 // 从一种容器中提取元素信息并生成新的元素组成新的容器未演示，本质上是语法糖，有兴趣可参考其 ``javadoc``
 ```
@@ -513,18 +527,18 @@ collectionHelper.collectionNotEmpty("不定参数方式快速构造的容器", �
 
 ```java
 // DefaultTimeHelper 默认时区为 东八区，如果部署环境不在该时区，您应创建自定义类 继承 ``hygge.utils.base.BaseTimeHelper`` 并调整默认时区的初始化
-TimeHelper timeHelper = UtilsCreator.INSTANCE.getDefaultInstance(TimeHelper.class);
+TimeHelper timeHelper=UtilsCreator.INSTANCE.getDefaultInstance(TimeHelper.class);
 
 // UTC 毫秒级时间戳转化为如 2021-08-22T22:22:05.000+0800 的形式(未主动指定结果对应的时区时，会将结果的时区识别为默认时区)
-String stringTs = timeHelper.format(System.currentTimeMillis(), DateTimeFormatMode.DateTimeFormatModeEnum.DEFAULT_ZONE);
+        String stringTs=timeHelper.format(System.currentTimeMillis(),DateTimeFormatMode.DateTimeFormatModeEnum.DEFAULT_ZONE);
 
 // UTC 毫秒级时间戳转化为如 2020-12-3 04:18:28 的形式，字符串对应的时间戳指定为东九区时间
-stringTs = timeHelper.format(System.currentTimeMillis(), DateTimeFormatMode.DateTimeFormatModeEnum.DEFAULT, ZoneOffset.of("+9"));
+        stringTs=timeHelper.format(System.currentTimeMillis(),DateTimeFormatMode.DateTimeFormatModeEnum.DEFAULT,ZoneOffset.of("+9"));
 
 // 将 "2020-12-3 04:00:00" 认定为默认时区时间，并将其转化为 UTC 毫秒级时间戳
-long ts = timeHelper.parse("2020-12-3 04:00:00", DateTimeFormatMode.DateTimeFormatModeEnum.DEFAULT);
+        long ts=timeHelper.parse("2020-12-3 04:00:00",DateTimeFormatMode.DateTimeFormatModeEnum.DEFAULT);
 // 将 "2020-12-3 04:00:00" 认定为东七区时间，并将其转化为 UTC 毫秒级时间戳
-ts = timeHelper.parse("2020-12-3 04:00:00", DateTimeFormatMode.DateTimeFormatModeEnum.DEFAULT, ZoneOffset.of("+7"));
+        ts=timeHelper.parse("2020-12-3 04:00:00",DateTimeFormatMode.DateTimeFormatModeEnum.DEFAULT,ZoneOffset.of("+7"));
 ```
 
 #### RandomHelper
@@ -534,12 +548,12 @@ ts = timeHelper.parse("2020-12-3 04:00:00", DateTimeFormatMode.DateTimeFormatMod
 常见用法：
 
 ```java
-RandomHelper randomHelper = UtilsCreator.INSTANCE.getDefaultInstance(RandomHelper.class);
+RandomHelper randomHelper=UtilsCreator.INSTANCE.getDefaultInstance(RandomHelper.class);
 // 生成一个 1~100 闭区间的随机数
-Integer randomInteger = randomHelper.getRandomInteger(1, 100);
+        Integer randomInteger=randomHelper.getRandomInteger(1,100);
 
 // 可重复地生成四位字符(允许出现 数字、大写字母 A~Z、小写字母 a~z)
-String randomString = randomHelper.getRandomString(4, StringCategoryEnum.NUMBER, StringCategoryEnum.A_Z, StringCategoryEnum.a_z);
+        String randomString=randomHelper.getRandomString(4,StringCategoryEnum.NUMBER,StringCategoryEnum.A_Z,StringCategoryEnum.a_z);
 ```
 
 ***Tips：** 数字 ``0``，大小写字母 ``O``、``o`` 人的肉眼不易区分，默认的 ``RandomHelper`` 会将上述三种字符替换成 ``2``、``X``、``x``以防止混淆*
@@ -557,16 +571,17 @@ String randomString = randomHelper.getRandomString(4, StringCategoryEnum.NUMBER,
 常见用法：
 
 ```java
-RandomUniqueGenerator randomUniqueGenerator = UtilsCreator.INSTANCE.getDefaultInstance(RandomUniqueGenerator.class);
-long key = randomUniqueGenerator.createKey();
+RandomUniqueGenerator randomUniqueGenerator=UtilsCreator.INSTANCE.getDefaultInstance(RandomUniqueGenerator.class);
+        long key=randomUniqueGenerator.createKey();
 ```
 
-事实上，上述方案只适合于单节点服务器，因为创建的实例初始化配置完全一致，进而会引发 id 重复，见 ``hygge.utils.impl.SnowFlakeGenerator#createDefaultConfig()``。多节点部署时，只能通过带参构造方法来创建实例，为不同实例调整 part1、part2 的实际值，就像下面这样：
+事实上，上述方案只适合于单节点服务器，因为创建的实例初始化配置完全一致，进而会引发 id 重复，见 ``hygge.utils.impl.SnowFlakeGenerator#createDefaultConfig()``
+。多节点部署时，只能通过带参构造方法来创建实例，为不同实例调整 part1、part2 的实际值，就像下面这样：
 
 ```java
 // part1 占 4 位 part2 占 4 位 同时刻计数器占 6 位 时间戳占余下的 49 位   part1、part2 实际值均为 1
-RandomUniqueGenerator randomUniqueGenerator = new SnowFlakeGenerator(1664596800000L,4,4,6,1,1);
-long key = randomUniqueGenerator.createKey();
+RandomUniqueGenerator randomUniqueGenerator=new SnowFlakeGenerator(1664596800000L,4,4,6,1,1);
+        long key=randomUniqueGenerator.createKey();
 ```
 
 ### hygge-utils-json
@@ -580,25 +595,26 @@ long key = randomUniqueGenerator.createKey();
 
 ```java
 // 序列化结果不会保留缩进换行等信息，尽可能缩小内容大小
-JsonHelper<?> jsonHelper = UtilsCreator.INSTANCE.getDefaultJsonHelperInstance(false);
+JsonHelper<?> jsonHelper=UtilsCreator.INSTANCE.getDefaultJsonHelperInstance(false);
 // 序列化的结果会自动处理换行缩进，方便人来看
-JsonHelper<?> jsonHelperIndent = UtilsCreator.INSTANCE.getDefaultJsonHelperInstance(true);
+        JsonHelper<?> jsonHelperIndent=UtilsCreator.INSTANCE.getDefaultJsonHelperInstance(true);
 
-String json = jsonHelper.formatAsString(new User());
+        String json=jsonHelper.formatAsString(new User());
 
 
-User user = jsonHelper.readAsObject(json, User.class);
+        User user=jsonHelper.readAsObject(json,User.class);
 
 
 // 反序列化有复杂泛型的对象
-TypeReference<HashMap<String, User>> classInfo = new TypeReference<HashMap<String, User>>() {
-};
-HashMap<String, User> map = jsonHelper.readAsObjectWithClassInfo("{\"key\":{\"name\":\"张三\"}}", classInfo);
+        TypeReference<HashMap<String, User>>classInfo=new TypeReference<HashMap<String, User>>(){
+        };
+        HashMap<String, User> map=jsonHelper.readAsObjectWithClassInfo("{\"key\":{\"name\":\"张三\"}}",classInfo);
 ```
 
 #### HyggeLogInfoObject
 
-基于 ``jackson`` 我们为日志输出提供了一个特殊功能，如果 java 对象实现了 ``HyggeLogInfoObject`` 接口，那么在部分 ``hygge-project`` 组件中，该对象实例会有特殊的方法来记录日志。目前支持该功能的组件：
+基于 ``jackson`` 我们为日志输出提供了一个特殊功能，如果 java 对象实现了 ``HyggeLogInfoObject`` 接口，那么在部分 ``hygge-project``
+组件中，该对象实例会有特殊的方法来记录日志。目前支持该功能的组件：
 
 - 端点请求出入参日志
 - HttpHelper 请求出入参日志
@@ -613,14 +629,14 @@ import lombok.Setter;
 @Setter
 @Getter
 public class LoginInfo implements HyggeLogInfoObject {
-  private String account;
-  private String password;
-  private long ts;
+    private String account;
+    private String password;
+    private long ts;
 
-  @Override
-  public String toJsonLogInfo() {
-    return "{\"account\":\"" + account + "\",\"ts\":" + ts + "}";
-  }
+    @Override
+    public String toJsonLogInfo() {
+        return "{\"account\":\"" + account + "\",\"ts\":" + ts + "}";
+    }
 }
 ```
 
