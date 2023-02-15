@@ -327,7 +327,7 @@ public interface HyggeCode<C, E> {
 日志示例：
 
 ```text
-2022-10-01 21:11:56.714  INFO 2436 --- [nio-8080-exec-1] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"GET","path":"/testAPI","input":{"requestEntity":{},"requestEntity2":{}},"output":{"code":200,"main":{}}},"cost":14}
+2023-02-15 23:05:28.108  INFO 1504 --- [io-8080-exec-10] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"POST","path":"/logConfig/user/annotation","input":{"user":{"uid":"123If77rp","userName":"string","pw":"string"},"prefix":"123"},"output":{"code":200,"main":{"uid":"123If77rp","userName":"string","pw":"string"}},"cost":13}
 ```
 
 **Tips：** ``cost`` 为请求耗时(毫秒)
@@ -365,29 +365,38 @@ public ResponseEntity<?> testAPI(Object requestEntity, Object requestEntity2) {
 }
 ```
 
-##### 仅记录 ``/testAPI`` 出入参中的部分字段
+##### 脱敏，仅记录出入参中的部分字段
 
 ```java
-@GetMapping("/testAPI")
-@ControllerLog(
-    inputParamGetExpressions = {@HyggeExpressionInfo(rootObjectName = "requestEntity", name = "key1", value = "requestEntity== null ? null : requestEntity.name")},
-    outputParamExpressions = {@HyggeExpressionInfo(rootObjectName = "#root", name = "key2", value = "main == null ? null : main.info")}
-)
-public ResponseEntity<?> testAPI(Object requestEntity, Object requestEntity2) {
-    return success(new Car(……省略若干个构造属性……));
+/**
+ * 此处演示的是通过特殊的 Dto 实体配置 ControllerLog 日志脱敏不展示 prefix 和 password
+ * <p>
+ * Dto 需要实现 {@link HyggeLogInfoObject} 接口
+ */
+@PostMapping("/logConfig/user/specialDto")
+public ResponseEntity<?> createUserSpecialDto(@RequestBody UserSpecialForLog user,
+                                              @RequestParam(value = "prefix", required = false) String prefix) {
+    String randomUid = randomHelper.getRandomString(6, StringCategoryEnum.A_Z, StringCategoryEnum.a_z, StringCategoryEnum.NUMBER);
+
+    if (parameterHelper.isNotEmpty(prefix)) {
+        randomUid = prefix.concat(randomUid);
+    }
+    user.setUid(randomUid);
+
+    return success(user);
 }
 ```
 
 注解生效前日志样例
 
 ```text
-2022-10-01 21:11:56.714  INFO 2436 --- [nio-8080-exec-1] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"GET","path":"/testAPI","input":{"requestEntity":{"name":"mockName"},"requestEntity2":{}},"output":{"code":200,"main":{"info":{"x":1}}}},"cost":14}
+2023-02-15 23:05:28.108  INFO 1504 --- [io-8080-exec-10] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"POST","path":"/logConfig/user/annotation","input":{"user":{"uid":"123If77rp","userName":"string","pw":"string"},"prefix":"123"},"output":{"code":200,"main":{"uid":"123If77rp","userName":"string","pw":"string"}},"cost":13}
 ```
 
 注解生效后日志样例
 
 ```text
-2022-10-01 21:11:56.714  INFO 2436 --- [nio-8080-exec-1] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"GET","path":"/testAPI","input":{"key1":"mockName"},"output":{"key2":{"x":1}},"cost":14}
+2023-02-15 23:07:17.349  INFO 1504 --- [nio-8080-exec-6] h.w.u.l.d.BaseControllerLogHandler       : ControllerLog:{"type":"POST","path":"/logConfig/user/annotation","input":{"change-uid":"string","change-userName":"string"},"output":{"change-userName-response":"string","change-uid-response":"456sB63G6"},"cost":3}
 ```
 
 ## 工具包
