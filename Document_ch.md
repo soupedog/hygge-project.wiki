@@ -172,8 +172,8 @@ spring.application.name=xxx
 public interface HyggeCode<C, E> {
   boolean serious();
   String getPublicMessage();
-  <Co> Co getCode();
-  <Ex>Ex getExtraInfo();
+  <C> C getCode();
+  <E> E getExtraInfo();
 }
 ```
 
