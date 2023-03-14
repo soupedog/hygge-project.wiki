@@ -458,7 +458,7 @@ MyTimeHelper myTimeHelper = UtilCreator.INSTANCE.createHelper(MyTimeHelper.class
 
 #### ParameterHelper
 
-用于解决参数的类型转化与简单校验，详情可参见 ``hygge.util.definitions.ParameterHelper``，其中有较为详尽的 ``javadoc``。
+用于解决参数的类型转化与简单校验，详情可参见 ``hygge.util.definition.ParameterHelper``，其中有较为详尽的 ``javadoc``。
 
 它支持 ``Object`` 转化为 ``String``、``Byte``、``Short``、``Integer``、``Long``、``Float``、``Double``、``BigDecimal``、``Boolean``
 
@@ -491,7 +491,7 @@ bigDecimalResult = parameterHelper.bigDecimalFormat("score", parameterHelper.str
 
 #### CollectionHelper
 
-用于解决容器的简洁创建与遍历，详情可参见 ``hygge.util.definitions.CollectionHelper``，其中有较为详尽的 ``javadoc``。
+用于解决容器的简洁创建与遍历，详情可参见 ``hygge.util.definition.CollectionHelper``，其中有较为详尽的 ``javadoc``。
 
 常见用法：
 
@@ -508,7 +508,7 @@ collectionHelper.collectionNotEmpty("不定参数方式快速构造的容器", �
 
 #### TimeHelper
 
-用于处理 UTC 毫秒级时间戳与常见字符串形式时间戳相互转化，详情可参见 ``hygge.util.definitions.TimeHelper``，其中有较为详尽的 ``javadoc``。
+用于处理 UTC 毫秒级时间戳与常见字符串形式时间戳相互转化，详情可参见 ``hygge.util.definition.TimeHelper``，其中有较为详尽的 ``javadoc``。
 
 常见用法：
 
@@ -530,7 +530,7 @@ ts = timeHelper.parse("2020-12-3 04:00:00", DateTimeFormatMode.DateTimeFormatMod
 
 #### RandomHelper
 
-用于处理随机数字、字符生成，详情可参见 ``hygge.util.definitions.RandomHelper``，其中有较为详尽的 ``javadoc``。
+用于处理随机数字、字符生成，详情可参见 ``hygge.util.definition.RandomHelper``，其中有较为详尽的 ``javadoc``。
 
 常见用法：
 
