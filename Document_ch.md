@@ -607,7 +607,7 @@ HashMap<String, User> map = jsonHelper.readAsObjectWithClassInfo("{\"key\":{\"na
 如果我们有下列一个 ``LoginInfo`` 类
 
 ```java
-import hygge.commons.templates.core.HyggeLogInfoObject;
+import hygge.commons.template.definition.HyggeLogInfoObject;
 import lombok.Getter;
 import lombok.Setter;
 
