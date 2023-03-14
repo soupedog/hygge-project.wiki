@@ -13,7 +13,7 @@
 | hygge-commons             | hygge 核心对象(包括异常、业务对象)                |
 | hygge-commons-spring-boot | 初始化 ``HyggeSpringContext``，为其他模块提供帮助 |
 | hygge-logging             | 协助简化日志框架配置，并使日志对输出 json 格式记录有良好的支持   |
-| hygge-utils               | 数据的转化、校验、遍历等工具                       |
+| hygge-util               | 数据的转化、校验、遍历等工具                       |
 | hygge-web-toolkit         | 提供 web 应用开发模板工具与网络请求工具               |
 
 ## Java 版本要求
@@ -30,7 +30,7 @@
   - hygge-commons
   - hygge-commons-spring-boot
   - hygge-logging
-  - hygge-utils
+  - hygge-util
 - Third Party Dependencies
   - spring-boot-starter-web
   - spring-boot-starter-aop
@@ -413,15 +413,15 @@ public ResponseEntity<?> createUserAnnotation(@RequestBody User user,
 
 ## 工具包
 
-### UtilsCreator
+### UtilCreator
 
-未避免工具的重复创建与规范工具的使用，``hygge-project`` 提供了单例对象 ``hygge.util.UtilsCreator`` 来提供 ``hygge.util.HyggeUtil`` 接口对象的构造能力。
+未避免工具的重复创建与规范工具的使用，``hygge-project`` 提供了单例对象 ``hygge.util.UtilCreator`` 来提供 ``hygge.util.HyggeUtil`` 接口对象的构造能力。
 
 如果您想快速获得一个 ``hygge.util.HyggeUtil`` 默认实例，类似下面的代码您将会经常使用：
 
 ```java
-ParameterHelper parameterHelper = UtilsCreator.INSTANCE.getDefaultInstance(ParameterHelper.class);
-CollectionHelper collectionHelper = UtilsCreator.INSTANCE.getDefaultInstance(CollectionHelper.class);
+ParameterHelper parameterHelper = UtilCreator.INSTANCE.getDefaultInstance(ParameterHelper.class);
+CollectionHelper collectionHelper = UtilCreator.INSTANCE.getDefaultInstance(CollectionHelper.class);
 ```
 
 如果您希望为自己的业务对象快速导入常见的 ``hygge.util.HyggeUtil``，减少繁琐的类内部属性定义，您可以令业务类直接继承 ``hygge.web.template.HyggeWebUtilContainer`` ，常用工具将以 ``protect`` 的方式传递给子类。
@@ -449,10 +449,10 @@ public class MyTimeHelper extends BaseTimeHelper {
 如果我们想创建 ``MyTimeHelper`` 的实例，我们可以使用下方代码
 
 ```java
-MyTimeHelper myTimeHelper = UtilsCreator.INSTANCE.createHelper(MyTimeHelper.class);
+MyTimeHelper myTimeHelper = UtilCreator.INSTANCE.createHelper(MyTimeHelper.class);
 ```
 
-### hygge-utils-core
+### hygge-util-core
 
 这里存放着不需要第三方依赖仅凭 JDK 本身即可实现的工具，他们将成为业务代码的好帮手。
 
@@ -465,7 +465,7 @@ MyTimeHelper myTimeHelper = UtilsCreator.INSTANCE.createHelper(MyTimeHelper.clas
 常见用法：
 
 ```java
-ParameterHelper parameterHelper = UtilsCreator.INSTANCE.getDefaultInstance(ParameterHelper.class);
+ParameterHelper parameterHelper = UtilCreator.INSTANCE.getDefaultInstance(ParameterHelper.class);
 
 Object target = "123";
 
@@ -496,7 +496,7 @@ bigDecimalResult = parameterHelper.bigDecimalFormat("score", parameterHelper.str
 常见用法：
 
 ```java
-CollectionHelper collectionHelper = UtilsCreator.INSTANCE.getDefaultInstance(CollectionHelper.class);
+CollectionHelper collectionHelper = UtilCreator.INSTANCE.getDefaultInstance(CollectionHelper.class);
 
 ArrayList<Object> 不定参数方式快速构造的容器 = collectionHelper.createCollection(new Object(), new Object(), new Object());
 HashSet<Object> 不定参数方式快速构造不可重复容器 = collectionHelper.createUniqueCollection(new Object(), new Object(), new Object());
@@ -514,7 +514,7 @@ collectionHelper.collectionNotEmpty("不定参数方式快速构造的容器", �
 
 ```java
 // DefaultTimeHelper 默认时区为 东八区，如果部署环境不在该时区，您应创建自定义类 继承 ``hygge.util.base.BaseTimeHelper`` 并调整默认时区的初始化
-TimeHelper timeHelper = UtilsCreator.INSTANCE.getDefaultInstance(TimeHelper.class);
+TimeHelper timeHelper = UtilCreator.INSTANCE.getDefaultInstance(TimeHelper.class);
 
 // UTC 毫秒级时间戳转化为如 2021-08-22T22:22:05.000+0800 的形式(未主动指定结果对应的时区时，会将结果的时区识别为默认时区)
 String stringTs = timeHelper.format(System.currentTimeMillis(), DateTimeFormatMode.DateTimeFormatModeEnum.DEFAULT_ZONE);
@@ -535,7 +535,7 @@ ts = timeHelper.parse("2020-12-3 04:00:00", DateTimeFormatMode.DateTimeFormatMod
 常见用法：
 
 ```java
-RandomHelper randomHelper = UtilsCreator.INSTANCE.getDefaultInstance(RandomHelper.class);
+RandomHelper randomHelper = UtilCreator.INSTANCE.getDefaultInstance(RandomHelper.class);
 // 生成一个 1~100 闭区间的随机数
 Integer randomInteger = randomHelper.getRandomInteger(1, 100);
 
@@ -558,7 +558,7 @@ String randomString = randomHelper.getRandomString(4, StringCategoryEnum.NUMBER,
 常见用法：
 
 ```java
-RandomUniqueGenerator randomUniqueGenerator = UtilsCreator.INSTANCE.getDefaultInstance(RandomUniqueGenerator.class);
+RandomUniqueGenerator randomUniqueGenerator = UtilCreator.INSTANCE.getDefaultInstance(RandomUniqueGenerator.class);
 long key = randomUniqueGenerator.createKey();
 ```
 
@@ -570,20 +570,20 @@ RandomUniqueGenerator randomUniqueGenerator = new SnowFlakeGenerator(16645968000
 long key = randomUniqueGenerator.createKey();
 ```
 
-### hygge-utils-json
+### hygge-util-json
 
 ``json`` 处理依赖了第三方库，故独立为一个单独的模块。
 
-最初的设计上有意向支持多种 ``json`` 序列化库，但在实际编写过程中放弃了这个念头。目前只提供了基于 ``jackson`` 的实现，即 ``hygge-utils-json-jackson``。
+最初的设计上有意向支持多种 ``json`` 序列化库，但在实际编写过程中放弃了这个念头。目前只提供了基于 ``jackson`` 的实现，即 ``hygge-util-json-jackson``。
 值得一提的是，因为它也是 ``spring-boot-starter-web`` 中默认的 ``json`` 处理工具，所以我们无需再引入额外的 ``json`` 处理工具。
 
 #### 序列化与反序列化
 
 ```java
 // 序列化结果不会保留缩进换行等信息，尽可能缩小内容大小
-JsonHelper<?> jsonHelper = UtilsCreator.INSTANCE.getDefaultJsonHelperInstance(false);
+JsonHelper<?> jsonHelper = UtilCreator.INSTANCE.getDefaultJsonHelperInstance(false);
 // 序列化的结果会自动处理换行缩进，方便人来看
-JsonHelper<?> jsonHelperIndent = UtilsCreator.INSTANCE.getDefaultJsonHelperInstance(true);
+JsonHelper<?> jsonHelperIndent = UtilCreator.INSTANCE.getDefaultJsonHelperInstance(true);
 
 String json = jsonHelper.formatAsString(new User());
 
