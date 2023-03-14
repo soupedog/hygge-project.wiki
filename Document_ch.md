@@ -297,7 +297,7 @@ public interface HyggeCode<C, E> {
 你将得到的能力：
 
 - 标准化端点 response 风格。示例：
-  
+
   ```json
   {
     "code": 400,
@@ -305,9 +305,9 @@ public interface HyggeCode<C, E> {
     "main": {}
    }
   ```
-  
+
   默认提供的语法糖对应值：
-  
+
   - ``code`` ： ``HyggeCode#getcode()``
   - ``msg`` ： ``HyggeCode#getPublicMessage()``
   - ``main`` ： 子协议 —— 即端点的实际返回对象
@@ -342,7 +342,7 @@ public interface HyggeCode<C, E> {
 
 #### 注解
 
-参见 ``hygge.web.utils.log.annotation.ControllerLog`` ，``javadoc`` 中有详细描述，下提供常见用法示例
+参见 ``hygge.web.util.log.annotation.ControllerLog`` ，``javadoc`` 中有详细描述，下提供常见用法示例
 
 ##### 为 ``/testAPI`` 端点禁用出入参日志，而其他端点启用
 
@@ -415,25 +415,25 @@ public ResponseEntity<?> createUserAnnotation(@RequestBody User user,
 
 ### UtilsCreator
 
-未避免工具的重复创建与规范工具的使用，``hygge-project`` 提供了单例对象 ``hygge.utils.UtilsCreator`` 来提供 ``hygge.utils.HyggeUtil`` 接口对象的构造能力。
+未避免工具的重复创建与规范工具的使用，``hygge-project`` 提供了单例对象 ``hygge.util.UtilsCreator`` 来提供 ``hygge.util.HyggeUtil`` 接口对象的构造能力。
 
-如果您想快速获得一个 ``hygge.utils.HyggeUtil`` 默认实例，类似下面的代码您将会经常使用：
+如果您想快速获得一个 ``hygge.util.HyggeUtil`` 默认实例，类似下面的代码您将会经常使用：
 
 ```java
 ParameterHelper parameterHelper = UtilsCreator.INSTANCE.getDefaultInstance(ParameterHelper.class);
 CollectionHelper collectionHelper = UtilsCreator.INSTANCE.getDefaultInstance(CollectionHelper.class);
 ```
 
-如果您希望为自己的业务对象快速导入常见的 ``hygge.utils.HyggeUtil``，减少繁琐的类内部属性定义，您可以令业务类直接继承 ``hygge.web.template.HyggeWebUtilContainer`` ，常用工具将以 ``protect`` 的方式传递给子类。
+如果您希望为自己的业务对象快速导入常见的 ``hygge.util.HyggeUtil``，减少繁琐的类内部属性定义，您可以令业务类直接继承 ``hygge.web.template.HyggeWebUtilContainer`` ，常用工具将以 ``protect`` 的方式传递给子类。
 
 ### 工具的自定义扩展
 
-``hygge.utils.HyggeUtil`` 已被有意设计为便于扩展的，通常主体功能会包含在 ``hygge.utils.base`` 包下，您只需继承该包下的基类，便可快速实现默认工具的大多数功能，并可根据自身要求按需重写特定方法而扩展出自定义的工具。接下来我们以 ``TimeHelper`` 为例，演示一下如何扩展。
+``hygge.util.HyggeUtil`` 已被有意设计为便于扩展的，通常主体功能会包含在 ``hygge.util.base`` 包下，您只需继承该包下的基类，便可快速实现默认工具的大多数功能，并可根据自身要求按需重写特定方法而扩展出自定义的工具。接下来我们以 ``TimeHelper`` 为例，演示一下如何扩展。
 
 假设我们部署的应用在东七区，那么我们应用展示的时间戳应以东七区为标准。又因为默认的 ``TimeHelper`` 指定了时区为东八区，所以我们需要自定义一个新的 ``TimeHelper``
 
 ```java
-import hygge.utils.base.BaseTimeHelper;
+import hygge.util.base.BaseTimeHelper;
 
 import java.time.ZoneOffset;
 
@@ -458,7 +458,7 @@ MyTimeHelper myTimeHelper = UtilsCreator.INSTANCE.createHelper(MyTimeHelper.clas
 
 #### ParameterHelper
 
-用于解决参数的类型转化与简单校验，详情可参见 ``hygge.utils.definitions.ParameterHelper``，其中有较为详尽的 ``javadoc``。
+用于解决参数的类型转化与简单校验，详情可参见 ``hygge.util.definitions.ParameterHelper``，其中有较为详尽的 ``javadoc``。
 
 它支持 ``Object`` 转化为 ``String``、``Byte``、``Short``、``Integer``、``Long``、``Float``、``Double``、``BigDecimal``、``Boolean``
 
@@ -491,7 +491,7 @@ bigDecimalResult = parameterHelper.bigDecimalFormat("score", parameterHelper.str
 
 #### CollectionHelper
 
-用于解决容器的简洁创建与遍历，详情可参见 ``hygge.utils.definitions.CollectionHelper``，其中有较为详尽的 ``javadoc``。
+用于解决容器的简洁创建与遍历，详情可参见 ``hygge.util.definitions.CollectionHelper``，其中有较为详尽的 ``javadoc``。
 
 常见用法：
 
@@ -508,12 +508,12 @@ collectionHelper.collectionNotEmpty("不定参数方式快速构造的容器", �
 
 #### TimeHelper
 
-用于处理 UTC 毫秒级时间戳与常见字符串形式时间戳相互转化，详情可参见 ``hygge.utils.definitions.TimeHelper``，其中有较为详尽的 ``javadoc``。
+用于处理 UTC 毫秒级时间戳与常见字符串形式时间戳相互转化，详情可参见 ``hygge.util.definitions.TimeHelper``，其中有较为详尽的 ``javadoc``。
 
 常见用法：
 
 ```java
-// DefaultTimeHelper 默认时区为 东八区，如果部署环境不在该时区，您应创建自定义类 继承 ``hygge.utils.base.BaseTimeHelper`` 并调整默认时区的初始化
+// DefaultTimeHelper 默认时区为 东八区，如果部署环境不在该时区，您应创建自定义类 继承 ``hygge.util.base.BaseTimeHelper`` 并调整默认时区的初始化
 TimeHelper timeHelper = UtilsCreator.INSTANCE.getDefaultInstance(TimeHelper.class);
 
 // UTC 毫秒级时间戳转化为如 2021-08-22T22:22:05.000+0800 的形式(未主动指定结果对应的时区时，会将结果的时区识别为默认时区)
@@ -530,7 +530,7 @@ ts = timeHelper.parse("2020-12-3 04:00:00", DateTimeFormatMode.DateTimeFormatMod
 
 #### RandomHelper
 
-用于处理随机数字、字符生成，详情可参见 ``hygge.utils.definitions.RandomHelper``，其中有较为详尽的 ``javadoc``。
+用于处理随机数字、字符生成，详情可参见 ``hygge.util.definitions.RandomHelper``，其中有较为详尽的 ``javadoc``。
 
 常见用法：
 
@@ -553,7 +553,7 @@ String randomString = randomHelper.getRandomString(4, StringCategoryEnum.NUMBER,
 64 位除去最左边的正负符号位，右侧可自定义的 63 位 = (part1 + part2 + sequencePart + tsPart)
 0 - part1 - part2 - sequencePart - tsPart
 
-详细情况请自行阅读 ``hygge.utils.impl.SnowFlakeGenerator``
+详细情况请自行阅读 ``hygge.util.impl.SnowFlakeGenerator``
 
 常见用法：
 
@@ -562,7 +562,7 @@ RandomUniqueGenerator randomUniqueGenerator = UtilsCreator.INSTANCE.getDefaultIn
 long key = randomUniqueGenerator.createKey();
 ```
 
-事实上，上述方案只适合于单节点服务器，因为创建的实例初始化配置完全一致，进而会引发 id 重复，见 ``hygge.utils.impl.SnowFlakeGenerator#createDefaultConfig()``。多节点部署时，只能通过带参构造方法来创建实例，为不同实例调整 part1、part2 的实际值，就像下面这样：
+事实上，上述方案只适合于单节点服务器，因为创建的实例初始化配置完全一致，进而会引发 id 重复，见 ``hygge.util.impl.SnowFlakeGenerator#createDefaultConfig()``。多节点部署时，只能通过带参构造方法来创建实例，为不同实例调整 part1、part2 的实际值，就像下面这样：
 
 ```java
 // part1 占 4 位 part2 占 4 位 同时刻计数器占 6 位 时间戳占余下的 49 位   part1、part2 实际值均为 1
@@ -642,13 +642,13 @@ public class LoginInfo implements HyggeLogInfoObject {
 
 | 配置项                                   | 备注                                                                                               | 默认值                                 |
 |---------------------------------------|--------------------------------------------------------------------------------------------------|-------------------------------------|
-| hygge.utils.httpHelper.default.autoRegister                | 是否自动将 ``HttpHelper`` 默认实例注册到 ``Spring`` ，以便您通过 ``@Autowired`` 等方式获取 ``HttpHelper`` 实例。详情可见 ``hygge.web.config.HttpHelperAutoConfiguration``      | ``true``                            |
-| hygge.utils.httpHelper.default.ignoreSSL                | 若未明确指定网络请求相关配置项时，将使用默认配置。默认是否忽略 ``https`` 请求证书校验                                                 | ``false``                           |
-| hygge.utils.httpHelper.default.logType                | 若未明确指定网络请求相关配置项时，将使用默认配置。默认自动日志的类型，可选项见 ``hygge.web.utils.http.configuration.inner.HttpLogType`` | ``HttpLogType.NO_RESPONSE_HEADERS`` |
-| hygge.utils.httpHelper.default.connection.connectTimeOut                | 若未明确指定网络请求相关配置项时，将使用默认配置。默认的连接创建超时时间                                                             | ``10S``                             |
-| hygge.utils.httpHelper.default.connection.readTimeOut                | 若未明确指定网络请求相关配置项时，将使用默认配置。默认的请求读取超时时间                                                             | ``60S``                             |
-| hygge.utils.httpHelper.default.connection.maxTotal                | 若未明确指定网络请求相关配置项时，将使用默认配置。该 ``HttpHelper`` 实例最大并发请求数                                              | ``400``                             |
-| hygge.utils.httpHelper.default.connection.maxPerRoute                | 若未明确指定网络请求相关配置项时，将使用默认配置。该 ``HttpHelper`` 实例单个域下最大并发请求数                                          | ``200``                             |
+| hygge.util.httpHelper.default.autoRegister                | 是否自动将 ``HttpHelper`` 默认实例注册到 ``Spring`` ，以便您通过 ``@Autowired`` 等方式获取 ``HttpHelper`` 实例。详情可见 ``hygge.web.config.HttpHelperAutoConfiguration``      | ``true``                            |
+| hygge.util.httpHelper.default.ignoreSSL                | 若未明确指定网络请求相关配置项时，将使用默认配置。默认是否忽略 ``https`` 请求证书校验                                                 | ``false``                           |
+| hygge.util.httpHelper.default.logType                | 若未明确指定网络请求相关配置项时，将使用默认配置。默认自动日志的类型，可选项见 ``hygge.web.util.http.configuration.inner.HttpLogType`` | ``HttpLogType.NO_RESPONSE_HEADERS`` |
+| hygge.util.httpHelper.default.connection.connectTimeOut                | 若未明确指定网络请求相关配置项时，将使用默认配置。默认的连接创建超时时间                                                             | ``10S``                             |
+| hygge.util.httpHelper.default.connection.readTimeOut                | 若未明确指定网络请求相关配置项时，将使用默认配置。默认的请求读取超时时间                                                             | ``60S``                             |
+| hygge.util.httpHelper.default.connection.maxTotal                | 若未明确指定网络请求相关配置项时，将使用默认配置。该 ``HttpHelper`` 实例最大并发请求数                                              | ``400``                             |
+| hygge.util.httpHelper.default.connection.maxPerRoute                | 若未明确指定网络请求相关配置项时，将使用默认配置。该 ``HttpHelper`` 实例单个域下最大并发请求数                                          | ``200``                             |
 
 #### 使用示例
 
@@ -657,10 +657,10 @@ public class LoginInfo implements HyggeLogInfoObject {
 ```java
 import hygge.domain.RestApiRequest;
 import hygge.domain.RestApiResponse;
-import hygge.web.utils.http.bo.HttpResponse;
-import hygge.web.utils.http.configuration.HttpHelperRequestConfiguration;
-import hygge.web.utils.http.configuration.inner.HttpLogType;
-import hygge.web.utils.http.impl.DefaultHttpHelper;
+import hygge.web.util.http.bo.HttpResponse;
+import hygge.web.util.http.configuration.HttpHelperRequestConfiguration;
+import hygge.web.util.http.configuration.inner.HttpLogType;
+import hygge.web.util.http.impl.DefaultHttpHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
