@@ -26,12 +26,12 @@
 
 ``hygge-web-toolkit`` 被设计成了一个 ``spring-boot`` 的 ``starter``。它也依赖了其他库，下列的依赖将自动被引入，您无需再手动进行配置：
 
-- Hygge-Project
+- Hygge-Project 内部依赖
   - hygge-commons
   - hygge-commons-spring-boot
   - hygge-logging
   - hygge-util
-- Third Party Dependencies
+- 第三方外部依赖
   - spring-boot-starter-web
   - spring-boot-starter-aop
   - httpclient
@@ -659,7 +659,7 @@ import hygge.domain.RestApiRequest;
 import hygge.domain.RestApiResponse;
 import hygge.web.util.http.bo.HttpResponse;
 import hygge.web.util.http.configuration.HttpHelperRequestConfiguration;
-import hygge.web.util.http.configuration.inner.HttpLogType;
+import hygge.web.util.http.configuration.enums.HttpLogType;
 import hygge.web.util.http.impl.DefaultHttpHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
@@ -731,4 +731,5 @@ public class RestClient {
     }
 
 }
+
 ```
