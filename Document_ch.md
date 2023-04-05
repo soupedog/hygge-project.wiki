@@ -337,8 +337,8 @@ public interface HyggeCode<C, E> {
 
 | 配置项                                   | 备注                                     | 默认值                           |
 |---------------------------------------|----------------------------------------|-------------------------------|
-| hygge.web-toolkit.controller.log.autoRegister                | 是否对 ``HyggeController`` 的实现类开启端点自动日志功能 |              ``true``                   |
-| hygge.web-toolkit.controller.log.aspectOrder                | 端点自动日志功能基于 AOP 实现，该参数可以指定切面优先级         |              ``Ordered.LOWEST_PRECEDENCE - 2``                   |
+| hygge.webToolkit.controller.log.autoRegister                | 是否对 ``HyggeController`` 的实现类开启端点自动日志功能 |              ``true``                   |
+| hygge.webToolkit.controller.log.aspectOrder                | 端点自动日志功能基于 AOP 实现，该参数可以指定切面优先级         |              ``Ordered.LOWEST_PRECEDENCE - 2``                   |
 
 #### 注解
 
